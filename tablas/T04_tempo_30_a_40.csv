@@ -1,0 +1,127 @@
+"ISO3_code","Location","RegionES","edad1950","pob2023","ano30","ano40","anios_30_40"
+"ALB","Albania","Europa",19.6497,2811.655,2008,2030,22
+"DZA","Algeria","África",18.3525,46164.219,2034,2066,32
+"AZE","Azerbaijan","Asia",20.2392,10318.207,2017,2051,34
+"ARG","Argentina","América Latina y el Caribe",24.374,45538.401,2016,2045,29
+"AUS","Australia","Oceanía",29.3835,26451.124,1986,2032,46
+"BHS","Bahamas","América Latina y el Caribe",19.3791,399.44,2008,2039,31
+"BGD","Bangladesh","Asia",18.3263,171466.99,2036,2064,28
+"ARM","Armenia","Asia",21.0744,2943.393,2006,2031,25
+"BRB","Barbados","América Latina y el Caribe",21.7474,282.336,1995,2028,33
+"BTN","Bhutan","Asia",16.9915,786.385,2025,2046,21
+"BOL","Bolivia (Plurinational State of)","América Latina y el Caribe",19.5541,12244.16,2043,2092,49
+"BIH","Bosnia and Herzegovina","Europa",18.975,3185.073,1993,2013,20
+"BWA","Botswana","África",17.925,2480.244,2049,2093,44
+"BRA","Brazil","América Latina y el Caribe",17.4659,211140.729,2014,2038,24
+"BLZ","Belize","América Latina y el Caribe",19.5547,411.106,2032,2057,25
+"BRN","Brunei Darussalam","Asia",21.1005,458.949,2020,2044,24
+"BGR","Bulgaria","Europa",26.0147,6795.803,1963,2005,42
+"MMR","Myanmar","Asia",20.735,54133.798,2025,2070,45
+"BLR","Belarus","Europa",23.7092,9115.68,1980,2022,42
+"KHM","Cambodia","Asia",17.5369,17423.88,2042,2085,43
+"CAN","Canada","América del Norte",26.6683,39299.104,1986,2021,35
+"CPV","Cabo Verde","África",16.8506,522.33,2027,2049,22
+"LKA","Sri Lanka","Asia",19.859,22971.617,2013,2050,37
+"CHL","Chile","América Latina y el Caribe",19.4049,19658.835,2006,2032,26
+"CHN","China","Asia",22.2476,1422584.933,2002,2025,23
+"TWN","China, Taiwan Province of China","Asia",17.7271,23317.145,1999,2017,18
+"COL","Colombia","América Latina y el Caribe",16.9078,52321.152,2019,2042,23
+"CRI","Costa Rica","América Latina y el Caribe",16.8116,5105.526,2015,2035,20
+"HRV","Croatia","Europa",25.3592,3896.023,1967,2006,39
+"CUB","Cuba","América Latina y el Caribe",21.1663,11019.93,1997,2016,19
+"CYP","Cyprus","Asia",22.6621,1344.976,1998,2028,30
+"DOM","Dominican Republic","América Latina y el Caribe",15.85,11331.266,2031,2064,33
+"ECU","Ecuador","América Latina y el Caribe",18.9961,17980.083,2027,2052,25
+"SLV","El Salvador","América Latina y el Caribe",17.2019,6309.624,2030,2053,23
+"EST","Estonia","Europa",28.9546,1367.196,1958,2013,55
+"FJI","Fiji","Oceanía",16.775,924.146,2037,2085,48
+"FIN","Finland","Europa",26.7183,5601.185,1977,2006,29
+"PYF","French Polynesia","Oceanía",16.8537,281.118,2016,2032,16
+"GEO","Georgia","Asia",24.7582,3807.492,1992,2038,46
+"PSE","State of Palestine","Asia",16.1277,5409.202,2057,2088,31
+"GRC","Greece","Europa",24.5899,10242.908,1967,2010,43
+"GRD","Grenada","América Latina y el Caribe",15.0921,117.081,2017,2038,21
+"GLP","Guadeloupe","América Latina y el Caribe",19.7236,376.516,1998,2015,17
+"GUM","Guam","Oceanía",22.0314,166.506,2017,2076,59
+"GTM","Guatemala","América Latina y el Caribe",16.813,18124.838,2043,2073,30
+"GUY","Guyana","América Latina y el Caribe",18.6017,826.353,2042,2081,39
+"HND","Honduras","América Latina y el Caribe",17.5889,10644.851,2043,2079,36
+"HKG","China, Hong Kong SAR","Asia",22.8017,7442.734,1991,2011,20
+"HUN","Hungary","Europa",29.0667,9686.464,1956,2013,57
+"ISL","Iceland","Europa",25.5189,387.558,1994,2035,41
+"IND","India","Asia",20.0151,1438069.596,2029,2056,27
+"IDN","Indonesia","Asia",17.8497,281190.067,2024,2066,42
+"IRN","Iran (Islamic Republic of)","Asia",20.6493,90608.707,2018,2038,20
+"IRL","Ireland","Europa",28.999,5196.63,1996,2031,35
+"ISR","Israel","Asia",24.4664,9256.314,2036,2097,61
+"ITA","Italy","Europa",27.5472,59499.453,1958,2003,45
+"JAM","Jamaica","América Latina y el Caribe",21.1532,2839.786,2020,2038,18
+"JPN","Japan","Asia",21.3113,124370.947,1977,1998,21
+"KAZ","Kazakhstan","Asia",22.0156,20330.104,2043,2096,53
+"JOR","Jordan","Asia",17.0662,11439.214,2043,2083,40
+"PRK","Dem. People's Republic of Korea","Asia",16.2989,26418.204,2003,2037,34
+"KOR","Republic of Korea","Asia",17.6863,51748.739,1999,2016,17
+"XKX","Kosovo (under UNSC res. 1244)","Europa",18.593,1700.031,2021,2042,21
+"KGZ","Kyrgyzstan","Asia",23.551,7073.516,2049,2093,44
+"LAO","Lao People's Democratic Republic","Asia",18.7804,7664.992,2041,2074,33
+"LBN","Lebanon","Asia",21.9593,5773.492,2030,2063,33
+"LVA","Latvia","Europa",29.1521,1882.396,1957,2010,53
+"LBY","Libya","África",19.707,7305.659,2033,2063,30
+"LTU","Lithuania","Europa",25.0841,2854.099,1972,2011,39
+"MAC","China, Macao SAR","Asia",24.4167,713.912,1997,2026,29
+"MYS","Malaysia","Asia",18.8263,35126.298,2023,2050,27
+"MDV","Maldives","Asia",17.4009,525.994,2022,2035,13
+"MLT","Malta","Europa",23.625,532.956,1984,2023,39
+"MTQ","Martinique","América Latina y el Caribe",20.0174,346.002,1992,2012,20
+"MUS","Mauritius","África",17.9795,1273.588,2006,2030,24
+"MEX","Mexico","América Latina y el Caribe",16.8661,129739.759,2027,2054,27
+"MNG","Mongolia","Asia",23.8953,3431.932,2045,2090,45
+"MDA","Republic of Moldova","Europa",22.695,3067.07,1995,2029,34
+"MNE","Montenegro","Europa",20.6513,633.552,1994,2026,32
+"MAR","Morocco","África",18.2773,37712.505,2026,2059,33
+"NPL","Nepal","Asia",18.5698,29694.614,2038,2065,27
+"NLD","Netherlands","Europa",27.0273,18092.524,1980,2011,31
+"CUW","Curaçao","América Latina y el Caribe",20.9179,185.427,1996,2030,34
+"ABW","Aruba","América Latina y el Caribe",18.9443,107.939,1989,2019,30
+"NCL","New Caledonia","Oceanía",21.7214,289.87,2014,2048,34
+"NZL","New Zealand","Oceanía",28.4287,5172.836,1990,2033,43
+"NIC","Nicaragua","América Latina y el Caribe",16.4694,6823.613,2037,2066,29
+"FSM","Micronesia (Fed. States of)","Oceanía",18.41,112.63,2054,2098,44
+"PAN","Panama","América Latina y el Caribe",17.6941,4458.759,2025,2056,31
+"PRY","Paraguay","América Latina y el Caribe",15.8939,6844.146,2037,2077,40
+"PER","Peru","América Latina y el Caribe",17.8918,33845.617,2025,2053,28
+"PHL","Philippines","Asia",15.5222,114891.199,2035,2062,27
+"POL","Poland","Europa",24.8316,38762.844,1986,2020,34
+"PRT","Portugal","Europa",25.0283,10430.738,1982,2009,27
+"TLS","Timor-Leste","Asia",17.1373,1384.286,2048,2079,31
+"PRI","Puerto Rico","América Latina y el Caribe",17.1222,3242.022,1997,2016,19
+"REU","Réunion","África",18.9737,874.883,2010,2032,22
+"ROU","Romania","Europa",25.2602,19118.479,1966,2015,49
+"RUS","Russian Federation","Europa",23.0412,145440.5,1971,2025,54
+"LCA","Saint Lucia","América Latina y el Caribe",16.2639,179.285,2014,2037,23
+"VCT","Saint Vincent and the Grenadines","América Latina y el Caribe",17.992,101.323,2014,2051,37
+"SRB","Serbia","Europa",24.4828,6773.201,1967,2005,38
+"SYC","Seychelles","África",26.2874,127.951,2010,2039,29
+"SGP","Singapore","Asia",18.8835,5789.09,1996,2032,36
+"SVK","Slovakia","Europa",26.0479,5518.054,1989,2020,31
+"VNM","Viet Nam","Asia",23.0854,100352.192,2018,2050,32
+"SVN","Slovenia","Europa",26.0191,2118.396,1972,2009,37
+"ESP","Spain","Europa",26.4752,47911.58,1982,2012,30
+"ESH","Western Sahara","África",18.2788,579.729,2018,2079,61
+"SUR","Suriname","América Latina y el Caribe",17.8927,628.886,2030,2069,39
+"SWZ","Eswatini","África",17.2943,1230.506,2053,2100,47
+"SYR","Syrian Arab Republic","Asia",19.1906,23594.623,2042,2078,36
+"TJK","Tajikistan","Asia",20.7094,10389.798,2059,2099,40
+"THA","Thailand","Asia",17.5379,71702.435,2003,2024,21
+"TON","Tonga","Oceanía",16.5909,104.598,2065,2098,33
+"TTO","Trinidad and Tobago","América Latina y el Caribe",19.8116,1502.932,2009,2030,21
+"TUN","Tunisia","África",19.1135,12200.431,2017,2049,32
+"TUR","Türkiye","Asia",18.5708,87270.502,2017,2040,23
+"TKM","Turkmenistan","Asia",21.318,7364.438,2041,2083,42
+"UGA","Uganda","África",18.1536,48656.601,2068,2100,32
+"UKR","Ukraine","Europa",26.4234,37732.836,1968,2018,50
+"MKD","North Macedonia","Europa",20.4557,1831.802,1998,2023,25
+"EGY","Egypt","África",19.5461,114535.772,2047,2091,44
+"USA","United States of America","América del Norte",28.9621,343477.335,1984,2033,49
+"URY","Uruguay","América Latina y el Caribe",26.8277,3388.08,1992,2036,44
+"VEN","Venezuela (Bolivarian Republic of)","América Latina y el Caribe",16.125,28300.854,2029,2066,37

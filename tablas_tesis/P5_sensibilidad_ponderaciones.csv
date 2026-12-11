@@ -1,0 +1,7 @@
+"Metodo","rho_vs_referencia","desplazamiento_medio","desplazamiento_max","pct_paises_mueven_mas_10"
+"Pesos iguales (4 ind.)",0.991862296557414,5.62,24,16
+"PCA PC1 (4 ind.)",1,0,0,0
+"PCA ponderado por población (4 ind.)",0.999440486012151,1.36,7,0
+"Pesos iguales (6 ind.)",0.997541438535963,3.02,11,1
+"PCA PC1 (6 ind.)",0.996171904297607,3.66,19,5.5
+"PCA sin edad mediana (3 ind.)",0.989342233555839,6.13,32,21.5

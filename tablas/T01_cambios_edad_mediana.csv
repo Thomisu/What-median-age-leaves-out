@@ -1,0 +1,238 @@
+"ISO3_code","Location","RegionES","MedianAgePop.1950","MedianAgePop.2023","MedianAgePop.2050","cambio_1950_2023","cambio_2023_2050"
+"AFG","Afghanistan","Asia",18.3951,16.9404,23.0339,-1.4547,6.0935
+"ALB","Albania","Europa",19.6497,36.2768,51.0965,16.6271,14.8197
+"DZA","Algeria","África",18.3525,28.1889,34.5409,9.8364,6.352
+"ASM","American Samoa","Oceanía",15.528,28.4349,35.603,12.9069,7.1681
+"AND","Andorra","Europa",30.8834,43.1623,54.4764,12.2789,11.3141
+"AGO","Angola","África",18.9029,16.4524,20.927,-2.4505,4.4746
+"ATG","Antigua and Barbuda","América Latina y el Caribe",18.0434,35.4862,45.7922,17.4428,10.306
+"AZE","Azerbaijan","Asia",20.2392,32.5962,39.6841,12.357,7.0879
+"ARG","Argentina","América Latina y el Caribe",24.374,32.1217,41.8643,7.7477,9.7426
+"AUS","Australia","Oceanía",29.3835,37.7512,41.9594,8.3677,4.20820000000001
+"AUT","Austria","Europa",34.8249,43.0857,49.1803,8.2608,6.0946
+"BHS","Bahamas","América Latina y el Caribe",19.3791,34.5965,42.5452,15.2174,7.9487
+"BHR","Bahrain","Asia",17.8963,32.8757,34.9591,14.9794,2.0834
+"BGD","Bangladesh","Asia",18.3263,25.325,35.5499,6.9987,10.2249
+"ARM","Armenia","Asia",21.0744,35.8324,45.1771,14.758,9.3447
+"BRB","Barbados","América Latina y el Caribe",21.7474,38.9047,44.3239,17.1573,5.4192
+"BEL","Belgium","Europa",34.5508,41.4401,45.2423,6.8893,3.8022
+"BMU","Bermuda","América del Norte",24.1451,45.1404,52.3064,20.9953,7.166
+"BTN","Bhutan","Asia",16.9915,29.3879,42.1927,12.3964,12.8048
+"BOL","Bolivia (Plurinational State of)","América Latina y el Caribe",19.5541,24.6636,31.8828,5.1095,7.2192
+"BIH","Bosnia and Herzegovina","Europa",18.975,44.9153,51.5057,25.9403,6.5904
+"BWA","Botswana","África",17.925,22.8823,30.3048,4.9573,7.4225
+"BRA","Brazil","América Latina y el Caribe",17.4659,33.9418,43.9056,16.4759,9.9638
+"BLZ","Belize","América Latina y el Caribe",19.5547,25.9457,37.814,6.391,11.8683
+"SLB","Solomon Islands","Oceanía",16.6422,20.2509,26.406,3.6087,6.1551
+"VGB","British Virgin Islands","América Latina y el Caribe",17.7082,37.5456,49.1952,19.8374,11.6496
+"BRN","Brunei Darussalam","Asia",21.1005,31.76,41.3209,10.6595,9.5609
+"BGR","Bulgaria","Europa",26.0147,44.314,48.0349,18.2993,3.7209
+"MMR","Myanmar","Asia",20.735,29.5337,36.3456,8.7987,6.8119
+"BDI","Burundi","África",18.3054,15.9017,22.5176,-2.4037,6.6159
+"BLR","Belarus","Europa",23.7092,40.5346,48.1016,16.8254,7.567
+"KHM","Cambodia","Asia",17.5369,25.8438,32.158,8.3069,6.3142
+"CMR","Cameroon","África",19.3359,17.7517,23.0715,-1.5842,5.3198
+"CAN","Canada","América del Norte",26.6683,40.3426,45.0927,13.6743,4.7501
+"CPV","Cabo Verde","África",16.8506,27.8701,40.7957,11.0195,12.9256
+"CYM","Cayman Islands","América Latina y el Caribe",23.4521,37.8753,44.34,14.4232,6.4647
+"CAF","Central African Republic","África",21.2083,14.3199,19.2074,-6.8884,4.8875
+"LKA","Sri Lanka","Asia",19.859,32.8124,40.1611,12.9534,7.3487
+"TCD","Chad","África",20.2564,15.4007,19.771,-4.8557,4.3703
+"CHL","Chile","América Latina y el Caribe",19.4049,35.969,48.8773,16.5641,12.9083
+"CHN","China","Asia",22.2476,39.0659,52.1406,16.8183,13.0747
+"TWN","China, Taiwan Province of China","Asia",17.7271,43.5379,56.2686,25.8108,12.7307
+"COL","Colombia","América Latina y el Caribe",16.9078,31.6061,43.6842,14.6983,12.0781
+"COM","Comoros","África",20.0489,20.3311,25.409,0.2822,5.0779
+"MYT","Mayotte","África",19.766,16.7863,22.5355,-2.9797,5.7492
+"COG","Congo","África",18.8945,18.3077,23.063,-0.5868,4.7553
+"COD","Democratic Republic of the Congo","África",17.0902,15.7677,20.002,-1.3225,4.2343
+"COK","Cook Islands","Oceanía",15.7225,35.0751,38.2539,19.3526,3.1788
+"CRI","Costa Rica","América Latina y el Caribe",16.8116,34.0697,46.9989,17.2581,12.9292
+"HRV","Croatia","Europa",25.3592,44.7608,49.1248,19.4016,4.364
+"CUB","Cuba","América Latina y el Caribe",21.1663,41.7086,49.9045,20.5423,8.1959
+"CYP","Cyprus","Asia",22.6621,37.7558,47.6355,15.0937,9.8797
+"CZE","Czechia","Europa",31.2524,42.716,46.033,11.4636,3.317
+"BEN","Benin","África",22.8237,17.7722,22.9605,-5.0515,5.1883
+"DNK","Denmark","Europa",30.6296,41.249,44.336,10.6194,3.087
+"DMA","Dominica","América Latina y el Caribe",17.6195,35.6176,42.1103,17.9981,6.4927
+"DOM","Dominican Republic","América Latina y el Caribe",15.85,27.6532,36.1684,11.8032,8.5152
+"ECU","Ecuador","América Latina y el Caribe",18.9961,28.4065,39.548,9.4104,11.1415
+"SLV","El Salvador","América Latina y el Caribe",17.2019,26.9557,38.8666,9.7538,11.9109
+"GNQ","Equatorial Guinea","África",22.4743,20.979,24.3602,-1.4953,3.3812
+"ETH","Ethiopia","África",16.95,18.7334,24.6137,1.7834,5.8803
+"ERI","Eritrea","África",16.5401,18.6512,25.0439,2.1111,6.3927
+"EST","Estonia","Europa",28.9546,41.8899,48.3786,12.9353,6.4887
+"FRO","Faroe Islands","Europa",24.6127,37.2584,40.1866,12.6457,2.9282
+"FLK","Falkland Islands (Malvinas)","América Latina y el Caribe",19.8065,41.5349,53.2781,21.7284,11.7432
+"FJI","Fiji","Oceanía",16.775,27.6656,33.267,10.8906,5.6014
+"FIN","Finland","Europa",26.7183,42.7885,46.4568,16.0702,3.6683
+"FRA","France","Europa",33.4412,41.8171,43.5234,8.3759,1.7063
+"GUF","French Guiana","América Latina y el Caribe",25.8369,25.2206,28.6112,-0.616299999999999,3.3906
+"PYF","French Polynesia","Oceanía",16.8537,34.7907,47.5618,17.937,12.7711
+"DJI","Djibouti","África",15.5602,24.3892,31.1571,8.829,6.7679
+"GAB","Gabon","África",27.073,21.5032,25.5877,-5.5698,4.0845
+"GEO","Georgia","Asia",24.7582,36.7958,40.3757,12.0376,3.5799
+"GMB","Gambia","África",16.9968,18.1705,26.1004,1.1737,7.9299
+"PSE","State of Palestine","Asia",16.1277,19.7631,27.9805,3.6354,8.2174
+"DEU","Germany","Europa",32.9194,45.1468,47.8994,12.2274,2.7526
+"GHA","Ghana","África",17.682,20.9311,26.9699,3.2491,6.0388
+"GIB","Gibraltar","Europa",30.4746,38.8822,43.1818,8.4076,4.29960000000001
+"KIR","Kiribati","Oceanía",21.0629,22.6864,27.6366,1.6235,4.9502
+"GRC","Greece","Europa",24.5899,45.7474,49.8606,21.1575,4.1132
+"GRL","Greenland","América del Norte",17.6493,34.2294,39.5907,16.5801,5.3613
+"GRD","Grenada","América Latina y el Caribe",15.0921,33.3852,44.2687,18.2931,10.8835
+"GLP","Guadeloupe","América Latina y el Caribe",19.7236,46.5744,45.5266,26.8508,-1.0478
+"GUM","Guam","Oceanía",22.0314,31.12,34.687,9.0886,3.567
+"GTM","Guatemala","América Latina y el Caribe",16.813,22.6305,33.0005,5.8175,10.37
+"GIN","Guinea","África",20.4071,17.9844,24.2439,-2.4227,6.2595
+"GUY","Guyana","América Latina y el Caribe",18.6017,25.6074,32.3278,7.0057,6.72040000000001
+"HTI","Haiti","América Latina y el Caribe",18.7739,23.5111,31.1027,4.7372,7.5916
+"VAT","Holy See","Europa",19.6608,59.625,42.7708,39.9642,-16.8542
+"HND","Honduras","América Latina y el Caribe",17.5889,23.5459,32.3198,5.957,8.7739
+"HKG","China, Hong Kong SAR","Asia",22.8017,46.1547,61.9676,23.353,15.8129
+"HUN","Hungary","Europa",29.0667,43.3172,45.4038,14.2505,2.0866
+"ISL","Iceland","Europa",25.5189,35.808,44.8593,10.2891,9.0513
+"IND","India","Asia",20.0151,28.0598,38.2631,8.0447,10.2033
+"IDN","Indonesia","Asia",17.8497,29.8305,36.8386,11.9808,7.0081
+"IRN","Iran (Islamic Republic of)","Asia",20.6493,32.8663,43.4573,12.217,10.591
+"IRQ","Iraq","Asia",20.4794,20.3454,27.7947,-0.133999999999997,7.4493
+"IRL","Ireland","Europa",28.999,38.4157,42.8585,9.4167,4.4428
+"ISR","Israel","Asia",24.4664,29.1497,32.1603,4.6833,3.0106
+"ITA","Italy","Europa",27.5472,47.461,52.8586,19.9138,5.3976
+"CIV","Côte d'Ivoire","África",16.8111,18.0974,22.6129,1.2863,4.5155
+"JAM","Jamaica","América Latina y el Caribe",21.1532,31.6731,46.0443,10.5199,14.3712
+"JPN","Japan","Asia",21.3113,48.9585,52.7551,27.6472,3.7966
+"KAZ","Kazakhstan","Asia",22.0156,29.4645,31.189,7.4489,1.7245
+"JOR","Jordan","Asia",17.0662,24.2788,32.253,7.2126,7.9742
+"KEN","Kenya","África",15.9888,19.5258,26.2703,3.537,6.7445
+"PRK","Dem. People's Republic of Korea","Asia",16.2989,36.048,42.9113,19.7491,6.8633
+"KOR","Republic of Korea","Asia",17.6863,44.4859,56.7229,26.7996,12.237
+"XKX","Kosovo (under UNSC res. 1244)","Europa",18.593,31.4299,43.9029,12.8369,12.473
+"KWT","Kuwait","Asia",20.3158,34.4986,35.6011,14.1828,1.1025
+"KGZ","Kyrgyzstan","Asia",23.551,25.1268,30.4758,1.5758,5.349
+"LAO","Lao People's Democratic Republic","Asia",18.7804,24.2837,33.0246,5.5033,8.7409
+"LBN","Lebanon","Asia",21.9593,28.3232,36.492,6.3639,8.1688
+"LSO","Lesotho","África",17.6568,21.427,28.8021,3.7702,7.3751
+"LVA","Latvia","Europa",29.1521,43.0784,47.9489,13.9263,4.8705
+"LBR","Liberia","África",17.8579,18.3577,24.6873,0.4998,6.3296
+"LBY","Libya","África",19.707,27.1957,36.2621,7.4887,9.0664
+"LIE","Liechtenstein","Europa",27.7351,44.1989,46.5358,16.4638,2.3369
+"LTU","Lithuania","Europa",25.0841,42.1193,50.316,17.0352,8.1967
+"LUX","Luxembourg","Europa",33.8767,38.8921,45.6086,5.0154,6.7165
+"MAC","China, Macao SAR","Asia",24.4167,38.3101,56.2447,13.8934,17.9346
+"MDG","Madagascar","África",19.6761,18.8766,24.1871,-0.799500000000002,5.3105
+"MWI","Malawi","África",16.1435,17.5804,24.6158,1.4369,7.0354
+"MYS","Malaysia","Asia",18.8263,30.0576,40.1459,11.2313,10.0883
+"MDV","Maldives","Asia",17.4009,31.1244,49.4241,13.7235,18.2997
+"MLI","Mali","África",19.4513,15.4665,20.2444,-3.9848,4.7779
+"MLT","Malta","Europa",23.625,40.2808,53.0357,16.6558,12.7549
+"MTQ","Martinique","América Latina y el Caribe",20.0174,48.7878,48.3235,28.7704,-0.464299999999994
+"MRT","Mauritania","África",16.6966,17.1193,22.2984,0.422699999999999,5.1791
+"MUS","Mauritius","África",17.9795,36.9328,49.1088,18.9533,12.176
+"MEX","Mexico","América Latina y el Caribe",16.8661,28.8856,38.7089,12.0195,9.8233
+"MCO","Monaco","Europa",42.5028,54.356,42.7655,11.8532,-11.5905
+"MNG","Mongolia","Asia",23.8953,26.7521,32.0009,2.8568,5.2488
+"MDA","Republic of Moldova","Europa",22.695,37.754,40.7357,15.059,2.9817
+"MNE","Montenegro","Europa",20.6513,39.291,45.0995,18.6397,5.8085
+"MSR","Montserrat","América Latina y el Caribe",17.7661,41.546,44.9557,23.7799,3.4097
+"MAR","Morocco","África",18.2773,29.1935,37.4149,10.9162,8.2214
+"MOZ","Mozambique","África",19.173,16.323,21.6398,-2.85,5.3168
+"OMN","Oman","Asia",17.7731,29.2679,31.5136,11.4948,2.2457
+"NAM","Namibia","África",19.7849,20.9567,27.8837,1.1718,6.927
+"NRU","Nauru","Oceanía",18.6725,20.4339,25.7459,1.7614,5.312
+"NPL","Nepal","Asia",18.5698,24.679,35.0112,6.1092,10.3322
+"NLD","Netherlands","Europa",27.0273,41.3962,45.4927,14.3689,4.0965
+"CUW","Curaçao","América Latina y el Caribe",20.9179,38.2307,47.2689,17.3128,9.0382
+"ABW","Aruba","América Latina y el Caribe",18.9443,41.0197,44.1718,22.0754,3.1521
+"SXM","Sint Maarten (Dutch part)","América Latina y el Caribe",26.7433,41.5872,43.7604,14.8439,2.17319999999999
+"BES","Bonaire, Sint Eustatius and Saba","América Latina y el Caribe",31.6182,39.6645,46.0222,8.0463,6.3577
+"NCL","New Caledonia","Oceanía",21.7214,33.8908,40.6038,12.1694,6.713
+"VUT","Vanuatu","Oceanía",17.6626,20.1432,25.2468,2.4806,5.1036
+"NZL","New Zealand","Oceanía",28.4287,37.2801,42.6851,8.8514,5.405
+"NIC","Nicaragua","América Latina y el Caribe",16.4694,25.2669,34.9119,8.7975,9.645
+"NER","Niger","África",13.9687,15.2495,21.1965,1.2808,5.947
+"NGA","Nigeria","África",18.0624,17.7545,23.8847,-0.3079,6.1302
+"NIU","Niue","Oceanía",18.7726,36.5545,32.8454,17.7819,-3.7091
+"NOR","Norway","Europa",31.5451,39.5397,45.5039,7.9946,5.9642
+"MNP","Northern Mariana Islands","Oceanía",18.2196,36.1359,39.7475,17.9163,3.6116
+"FSM","Micronesia (Fed. States of)","Oceanía",18.41,22.8503,29.1869,4.4403,6.3366
+"MHL","Marshall Islands","Oceanía",17.1655,20.6993,27.5633,3.5338,6.864
+"PLW","Palau","Oceanía",17.575,37.8433,41.2336,20.2683,3.3903
+"PAK","Pakistan","Asia",17.3275,20.2872,26.2566,2.9597,5.9694
+"PAN","Panama","América Latina y el Caribe",17.6941,29.6027,38.1585,11.9086,8.5558
+"PNG","Papua New Guinea","Oceanía",17.3349,22.3437,28.5337,5.0088,6.19
+"PRY","Paraguay","América Latina y el Caribe",15.8939,26.3413,33.5276,10.4474,7.1863
+"PER","Peru","América Latina y el Caribe",17.8918,29.4512,39.0651,11.5594,9.6139
+"PHL","Philippines","Asia",15.5222,25.2867,35.9154,9.7645,10.6287
+"POL","Poland","Europa",24.8316,41.3098,51.7562,16.4782,10.4464
+"PRT","Portugal","Europa",25.0283,46.2001,48.3461,21.1718,2.146
+"GNB","Guinea-Bissau","África",20.3967,18.9426,25.744,-1.4541,6.8014
+"TLS","Timor-Leste","Asia",17.1373,20.9693,31.2027,3.832,10.2334
+"PRI","Puerto Rico","América Latina y el Caribe",17.1222,45.3064,54.693,28.1842,9.3866
+"QAT","Qatar","Asia",17.5609,33.1888,32.2596,15.6279,-0.929200000000002
+"REU","Réunion","África",18.9737,37.4297,41.5269,18.456,4.0972
+"ROU","Romania","Europa",25.2602,42.6213,46.1652,17.3611,3.5439
+"RUS","Russian Federation","Europa",23.0412,39.4535,41.676,16.4123,2.2225
+"RWA","Rwanda","África",17.1715,19.4401,25.7957,2.2686,6.3556
+"BLM","Saint Barthélemy","América Latina y el Caribe",26.7504,38.8096,44.4729,12.0592,5.6633
+"SHN","Saint Helena","África",17.9873,50.4498,49.214,32.4625,-1.2358
+"KNA","Saint Kitts and Nevis","América Latina y el Caribe",21.2044,35.3488,43.9119,14.1444,8.56310000000001
+"AIA","Anguilla","América Latina y el Caribe",18.9488,38.0127,47.1737,19.0639,9.16099999999999
+"LCA","Saint Lucia","América Latina y el Caribe",16.2639,33.7454,45.6805,17.4815,11.9351
+"MAF","Saint Martin (French part)","América Latina y el Caribe",19.8146,39.3627,38.6105,19.5481,-0.752199999999995
+"SPM","Saint Pierre and Miquelon","América del Norte",23.7668,46.4025,50.7789,22.6357,4.3764
+"VCT","Saint Vincent and the Grenadines","América Latina y el Caribe",17.992,33.8967,39.8844,15.9047,5.9877
+"SMR","San Marino","Europa",30.3989,47.3927,50.7944,16.9938,3.40170000000001
+"STP","Sao Tome and Principe","África",23.7001,19.0523,24.8207,-4.6478,5.7684
+"SAU","Saudi Arabia","Asia",17.9526,29.2468,31.9849,11.2942,2.7381
+"SEN","Senegal","África",17.6398,19.1293,25.5981,1.4895,6.4688
+"SRB","Serbia","Europa",24.4828,43.8716,48.3537,19.3888,4.4821
+"SYC","Seychelles","África",26.2874,33.6533,42.4834,7.3659,8.8301
+"SLE","Sierra Leone","África",19.3982,19.2703,26.3356,-0.1279,7.0653
+"SGP","Singapore","Asia",18.8835,35.1016,50.9064,16.2181,15.8048
+"SVK","Slovakia","Europa",26.0479,41.3021,49.2644,15.2542,7.9623
+"VNM","Viet Nam","Asia",23.0854,32.4294,40.2299,9.344,7.8005
+"SVN","Slovenia","Europa",26.0191,43.8938,47.9451,17.8747,4.0513
+"SOM","Somalia","África",18.528,15.4468,20.1832,-3.0812,4.7364
+"ZAF","South Africa","África",19.2064,28.2127,32.2879,9.0063,4.0752
+"ZWE","Zimbabwe","África",17.425,17.8084,23.6102,0.383399999999998,5.8018
+"ESP","Spain","Europa",26.4752,44.9034,51.7922,18.4282,6.8888
+"SSD","South Sudan","África",17.5038,17.9697,24.9969,0.465900000000001,7.0272
+"SDN","Sudan","África",16.14,18.2764,23.9914,2.1364,5.715
+"ESH","Western Sahara","África",18.2788,32.0366,36.584,13.7578,4.5474
+"SUR","Suriname","América Latina y el Caribe",17.8927,28.0996,35.8204,10.2069,7.7208
+"SWZ","Eswatini","África",17.2943,21.9955,29.3891,4.7012,7.3936
+"SWE","Sweden","Europa",33.1717,39.913,44.0955,6.7413,4.1825
+"CHE","Switzerland","Europa",32.1794,42.3314,47.7622,10.152,5.4308
+"SYR","Syrian Arab Republic","Asia",19.1906,22.2487,32.075,3.0581,9.8263
+"TJK","Tajikistan","Asia",20.7094,21.925,27.8537,1.2156,5.9287
+"THA","Thailand","Asia",17.5379,39.6581,48.5719,22.1202,8.9138
+"TGO","Togo","África",18.2152,18.8184,23.306,0.603200000000001,4.4876
+"TKL","Tokelau","Oceanía",18.6212,26.6504,34.8223,8.0292,8.1719
+"TON","Tonga","Oceanía",16.5909,20.695,26.5141,4.1041,5.8191
+"TTO","Trinidad and Tobago","América Latina y el Caribe",19.8116,36.7177,45.7204,16.9061,9.0027
+"ARE","United Arab Emirates","Asia",17.5221,31.2317,32.5847,13.7096,1.353
+"TUN","Tunisia","África",19.1135,32.127,40.2963,13.0135,8.1693
+"TUR","Türkiye","Asia",18.5708,32.5197,44.2989,13.9489,11.7792
+"TKM","Turkmenistan","Asia",21.318,26.2318,32.7627,4.9138,6.5309
+"TCA","Turks and Caicos Islands","América Latina y el Caribe",18.4584,38.2975,46.9546,19.8391,8.6571
+"TUV","Tuvalu","Oceanía",22.7229,24.2864,27.8824,1.5635,3.596
+"UGA","Uganda","África",18.1536,16.514,24.0289,-1.6396,7.5149
+"UKR","Ukraine","Europa",26.4234,41.9843,51.0961,15.5609,9.1118
+"MKD","North Macedonia","Europa",20.4557,40.2599,47.7796,19.8042,7.5197
+"EGY","Egypt","África",19.5461,24.0277,31.0002,4.4816,6.9725
+"GBR","United Kingdom","Europa",33.8888,39.7818,42.8558,5.89299999999999,3.07400000000001
+"GGY","Guernsey","Europa",33.819,43.9782,48.5524,10.1592,4.5742
+"JEY","Jersey","Europa",35.2497,43.101,46.213,7.8513,3.112
+"IMN","Isle of Man","Europa",37.7497,45.6756,48.6714,7.92590000000001,2.9958
+"TZA","United Republic of Tanzania","África",15.9949,17.2399,21.7888,1.245,4.5489
+"USA","United States of America","América del Norte",28.9621,38.023,41.8597,9.0609,3.83669999999999
+"VIR","United States Virgin Islands","América Latina y el Caribe",19.8411,44.6668,42.349,24.8257,-2.31780000000001
+"BFA","Burkina Faso","África",18.5536,17.2537,24.8199,-1.2999,7.5662
+"URY","Uruguay","América Latina y el Caribe",26.8277,35.7787,45.1542,8.951,9.3755
+"UZB","Uzbekistan","Asia",22.7078,26.9143,28.1723,4.2065,1.258
+"VEN","Venezuela (Bolivarian Republic of)","América Latina y el Caribe",16.125,29.025,36.4965,12.9,7.4715
+"WLF","Wallis and Futuna Islands","Oceanía",14.4113,37.1657,43.0349,22.7544,5.8692
+"WSM","Samoa","Oceanía",14.6956,19.9039,23.9879,5.2083,4.084
+"YEM","Yemen","Asia",18.2099,18.1845,24.0541,-0.0254000000000012,5.8696
+"ZMB","Zambia","África",16.4353,17.4896,23.5874,1.0543,6.0978

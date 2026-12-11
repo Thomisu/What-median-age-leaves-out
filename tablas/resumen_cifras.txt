@@ -1,0 +1,351 @@
+=== VALIDACIÓN: suma de países vs agregado publicado por región (2023, miles) ===
+                          Region suma_paises  publicado           dif
+                          Africa  1480770.52 1480770.52 -0.0009999999
+                            Asia  4778004.49 4778004.49  0.0030000005
+                          Europe   745602.88  745602.88  0.0000000000
+ Latin America and the Caribbean   658891.52  658891.52  0.0000000000
+                Northern America   382902.74  382902.74 -0.0020000000
+                         Oceania    45562.79   45562.79 -0.0010000000
+
+=== F01. Edad mediana en seis países ===
+          Location MedianAgePop.1950 MedianAgePop.2023 MedianAgePop.2050
+            Brazil           17.4659           33.9418           43.9056
+          Colombia           16.9078           31.6061           43.6842
+             India           20.0151           28.0598           38.2631
+             Japan           21.3113           48.9585           52.7551
+ Republic of Korea           17.6863           44.4859           56.7229
+           Nigeria           18.0624           17.7545           23.8847
+ MedianAgePop.2100
+           50.7266
+           51.8375
+           47.7755
+           53.0022
+           59.8496
+           34.2862
+
+=== F02. Dispersión de la edad mediana entre países (desviación estándar, años) ===
+ Time sd.Entre países (cada país pesa igual) sd.Ponderada por población
+ 1950                                   4.62                       4.60
+ 1980                                   6.03                       5.60
+ 2000                                   7.78                       6.89
+ 2023                                   9.44                       8.51
+ 2050                                  10.03                      10.09
+ 2075                                   9.45                       9.90
+ 2100                                   7.76                       8.07
+Entre países (cada país pesa igual): máximo en 2041 (10.24); mínimo en 1950 (4.62)
+Ponderada por población: máximo en 2048 (10.1); mínimo en 1952 (4.55)
+
+=== F03. Regiones (agregados publicados) ===
+
+MedianAgePop
+                   RegionES MedianAgePop.1950 MedianAgePop.2023
+                     África              18.1              19.0
+ América Latina y el Caribe              18.3              30.9
+          América del Norte              28.8              38.3
+                     Europa              27.6              42.2
+                    Oceanía              26.4              32.9
+                       Asia              20.6              31.7
+ MedianAgePop.2050 MedianAgePop.2100
+              24.4              35.1
+              40.5              49.1
+              42.2              45.5
+              46.2              48.6
+              37.2              42.4
+              39.8              46.8
+
+LE65
+                   RegionES LE65.1950 LE65.2023 LE65.2050 LE65.2100
+                     África      10.7      13.9      15.2      17.6
+ América Latina y el Caribe      11.4      17.9      20.1      23.8
+          América del Norte      13.9      20.2      22.6      26.6
+                     Europa      13.2      19.4      21.9      26.4
+                    Oceanía      13.3      20.5      22.1      24.7
+                       Asia       9.9      17.1      19.6      23.0
+
+=== F04. Años para pasar de 30 a 40 de edad mediana ===
+   Min. 1st Qu.  Median    Mean 3rd Qu.    Max. 
+  13.00   25.00   32.00   33.43   40.75   61.00 
+Spearman (año en que llega a 30 vs. años que tarda hasta 40): -0.01 
+
+Más rápidos:
+                        Location                   RegionES ano30 ano40
+                        Maldives                       Asia  2022  2035
+                French Polynesia                    Oceanía  2016  2032
+                      Guadeloupe América Latina y el Caribe  1998  2015
+               Republic of Korea                       Asia  1999  2016
+ China, Taiwan Province of China                       Asia  1999  2017
+                         Jamaica América Latina y el Caribe  2020  2038
+                            Cuba América Latina y el Caribe  1997  2016
+                     Puerto Rico América Latina y el Caribe  1997  2016
+ anios_30_40
+          13
+          16
+          17
+          17
+          18
+          18
+          19
+          19
+
+Más lentos:
+           Location RegionES ano30 ano40 anios_30_40
+         Kazakhstan     Asia  2043  2096          53
+             Latvia   Europa  1957  2010          53
+ Russian Federation   Europa  1971  2025          54
+            Estonia   Europa  1958  2013          55
+            Hungary   Europa  1956  2013          57
+               Guam  Oceanía  2017  2076          59
+             Israel     Asia  2036  2097          61
+     Western Sahara   África  2018  2079          61
+
+Países de la figura:
+          Location                   RegionES ano30 ano40 anios_30_40
+ Republic of Korea                       Asia  1999  2016          17
+             Japan                       Asia  1977  1998          21
+             China                       Asia  2002  2025          23
+          Colombia América Latina y el Caribe  2019  2042          23
+            Brazil América Latina y el Caribe  2014  2038          24
+             India                       Asia  2029  2056          27
+
+=== F05. Edad mediana: países más jóvenes y más envejecidos ===
+
+Año 2023 | mediana entre países: 32.1
+Más jóvenes:
+                         Location RegionES MedianAgePop
+         Central African Republic   África      14.3199
+                            Niger   África      15.2495
+                             Chad   África      15.4007
+                          Somalia   África      15.4468
+                             Mali   África      15.4665
+ Democratic Republic of the Congo   África      15.7677
+Más envejecidos:
+     Location                   RegionES MedianAgePop
+        Italy                     Europa      47.4610
+   Martinique América Latina y el Caribe      48.7878
+        Japan                       Asia      48.9585
+ Saint Helena                     África      50.4498
+       Monaco                     Europa      54.3560
+     Holy See                     Europa      59.6250
+
+Año 2050 | mediana entre países: 39.7
+Más jóvenes:
+                         Location RegionES MedianAgePop
+         Central African Republic   África      19.2074
+                             Chad   África      19.7710
+ Democratic Republic of the Congo   África      20.0020
+                          Somalia   África      20.1832
+                             Mali   África      20.2444
+                           Angola   África      20.9270
+Más envejecidos:
+                        Location                   RegionES MedianAgePop
+                         Andorra                     Europa      54.4764
+                     Puerto Rico América Latina y el Caribe      54.6930
+                China, Macao SAR                       Asia      56.2447
+ China, Taiwan Province of China                       Asia      56.2686
+               Republic of Korea                       Asia      56.7229
+            China, Hong Kong SAR                       Asia      61.9676
+
+=== F06. Fertilidad y edad mediana, 2023 ===
+Spearman TFR vs. edad mediana: -0.91 
+                   RegionES  TFR MedianAgePop
+                     África 3.81        20.72
+          América del Norte 1.49        39.18
+ América Latina y el Caribe 1.86        32.19
+                       Asia 2.12        30.34
+                     Europa 1.43        41.62
+                    Oceanía 2.69        27.03
+
+=== F07. Motor del crecimiento ===
+
+Año 2023
+                            
+                             Saldo natural Migración neta Aportes iguales
+  África                                53              3               0
+  América del Norte                      0              2               0
+  América Latina y el Caribe            26              5               0
+  Asia                                  32             11               0
+  Europa                                 0             22               0
+  Oceanía                               11              1               0
+                            
+                             Diferencia de balance Estable Decrece
+  África                                         0       0       1
+  América del Norte                              0       0       0
+  América Latina y el Caribe                     0       0       5
+  Asia                                           0       0       8
+  Europa                                         0       0      19
+  Oceanía                                        0       0       1
+
+        Saldo natural        Migración neta       Aportes iguales 
+                  122                    44                     0 
+Diferencia de balance               Estable               Decrece 
+                    0                     0                    34 
+
+Año 2050
+                            
+                             Saldo natural Migración neta Aportes iguales
+  África                                53              1               0
+  América del Norte                      0              2               0
+  América Latina y el Caribe            17              0               0
+  Asia                                  32              5               0
+  Europa                                 0              6               0
+  Oceanía                               10              2               0
+                            
+                             Diferencia de balance Estable Decrece
+  África                                         0       0       3
+  América del Norte                              0       0       0
+  América Latina y el Caribe                     0       0      19
+  Asia                                           0       0      14
+  Europa                                         0       0      35
+  Oceanía                                        0       0       1
+
+        Saldo natural        Migración neta       Aportes iguales 
+                  112                    16                     0 
+Diferencia de balance               Estable               Decrece 
+                    0                     0                    72 
+
+Edad mediana promedio por motor (2023):
+          motor MedianAgePop
+  Saldo natural         24.4
+ Migración neta         38.0
+        Decrece         40.6
+
+Países que crecen por migración (2023):
+                 Location NatChange NetMigrations MedianAgePop
+                Australia   120.416       140.232      37.7512
+                  Bahamas     0.855         1.001      34.5965
+                  Bahrain    16.280        20.002      32.8757
+                  Armenia     7.089        75.000      35.8324
+                  Belgium   -12.105        41.679      41.4401
+                   Canada    44.921       433.842      40.3426
+                    Chile    48.505        62.679      35.9690
+                   Cyprus     5.025         8.697      37.7558
+                  Denmark     0.535        31.006      41.2490
+                  Estonia    -5.657         5.717      41.8899
+                  Finland   -16.428        38.156      42.7885
+                   France    22.796        91.862      41.8171
+                  Georgia    -1.312         2.003      36.7958
+                  Germany  -314.891       609.553      45.1468
+                  Hungary   -42.690        49.213      43.3172
+                  Iceland     1.735         4.630      35.8080
+                  Ireland    17.718        43.873      38.4157
+                   Kuwait    40.718        50.008      34.4986
+                Lithuania   -19.506        44.935      42.1193
+               Luxembourg     2.304         5.905      38.8921
+         China, Macao SAR     1.092         8.807      38.3101
+                    Malta     0.285         6.591      40.2808
+               Montenegro    -0.228        12.000      39.2910
+                     Oman    75.468       156.285      29.2679
+              Netherlands     1.504       144.558      41.3962
+                  Curaçao    -0.450         0.518      38.2307
+                    Aruba    -0.014         0.147      41.0197
+                   Norway     7.402        53.806      39.5397
+              Puerto Rico   -15.813        19.833      45.3064
+                    Qatar    26.745        39.995      33.1888
+               Seychelles     0.693         1.809      33.6533
+                Singapore    19.744        26.996      35.1016
+                 Slovakia    -1.896         4.933      41.3021
+                 Slovenia    -3.679         5.339      43.8938
+                    Spain  -110.642       119.099      44.9034
+              South Sudan   217.969       455.000      17.9697
+           Western Sahara     5.309         5.606      32.0366
+                   Sweden     3.971        55.209      39.9130
+              Switzerland     9.914        45.098      42.3314
+     Syrian Arab Republic   402.701       757.309      22.2487
+     United Arab Emirates    94.099       300.004      31.2317
+           United Kingdom    34.641       445.523      39.7818
+                   Jersey    -0.297         0.480      43.1010
+ United States of America   681.818      1322.668      38.0230
+
+Países que decrecen (2023):
+                         Location NatChange NetMigrations MedianAgePop
+                          Albania     5.375       -25.357      36.2768
+                       Azerbaijan    57.294       -84.122      32.5962
+                          Austria   -16.169         4.819      43.0857
+           Bosnia and Herzegovina   -18.292        -0.485      44.9153
+                         Bulgaria   -40.335         5.173      44.3140
+                          Belarus   -56.537        -3.034      40.5346
+                            China -2784.296      -567.724      39.0659
+  China, Taiwan Province of China   -72.935       -32.777      43.5379
+                          Croatia   -23.583        10.202      44.7608
+                             Cuba   -15.881       -22.797      41.7086
+                          Czechia   -21.680       -14.638      42.7160
+                           Greece   -53.357      -159.430      45.7474
+                       Guadeloupe     0.673        -2.192      46.5744
+             China, Hong Kong SAR   -15.896        -3.427      46.1547
+                            Italy  -278.821       150.189      47.4610
+                            Japan  -774.546       175.003      48.9585
+                Republic of Korea  -109.108        87.800      44.4859
+    Kosovo (under UNSC res. 1244)    10.533       -28.754      31.4299
+                           Latvia   -13.364         7.966      43.0784
+                       Martinique     0.226        -3.078      48.7878
+                        Mauritius     0.680        -2.824      36.9328
+              Republic of Moldova    -8.744       -18.570      37.7540
+                            Nepal   368.456      -409.782      24.6790
+                           Poland   -94.394        -7.824      41.3098
+                         Portugal   -29.271        29.102      46.2001
+                          Romania   -73.496       -27.780      42.6213
+               Russian Federation  -497.650        27.807      39.4535
+ Saint Vincent and the Grenadines     0.067        -0.784      33.8967
+                           Serbia   -34.088         4.348      43.8716
+                         Thailand   -46.106        19.648      39.6581
+                            Tonga     1.744        -2.173      20.6950
+                          Ukraine  -283.190      -299.961      41.9843
+                  North Macedonia    -2.985        -5.597      40.2599
+                          Uruguay     0.298        -1.501      35.7787
+
+=== F08. Cambio natural vs. migración neta, 2023 ===
+Spearman NatChangeRT vs. CNMR: -0.25 
+
+Mayor migración neta positiva:
+             Location   CNMR NatChangeRT PopGrowthRate          motor
+          South Sudan 39.622      18.981         5.862 Migración neta
+ Syrian Arab Republic 32.097      17.068         4.917 Migración neta
+                 Oman 30.952      14.946         4.591 Migración neta
+ United Arab Emirates 28.190       8.842         3.704 Migración neta
+                 Chad 25.717      31.364         5.710  Saldo natural
+              Armenia 25.481       2.408         2.789 Migración neta
+           Montenegro 18.941      -0.359         1.857 Migración neta
+            Lithuania 15.744      -6.834         0.891 Migración neta
+
+Mayor migración neta negativa:
+                      Location    CNMR NatChangeRT PopGrowthRate         motor
+                       Albania  -9.019       1.912        -0.711       Decrece
+   Micronesia (Fed. States of) -10.069      14.659         0.466 Saldo natural
+                         Samoa -12.969      19.244         0.627 Saldo natural
+                         Nepal -13.800      12.408        -0.139       Decrece
+                        Greece -15.565      -5.210        -2.077       Decrece
+ Kosovo (under UNSC res. 1244) -16.914       6.196        -1.072       Decrece
+                         Tonga -20.775      16.675        -0.418       Decrece
+                         Sudan -26.977      27.208         0.023 Saldo natural
+
+Países con cambio natural negativo: 39 de 200 
+
+=== F09. Grupos por trayectoria ===
+Silueta media por número de grupos:
+    3     4     5     6 
+0.456 0.398 0.362 0.365 
+K elegido: 3 
+
+Grupo 1 Grupo 2 Grupo 3 
+     86      47      67 
+
+Edad mediana promedio por grupo:
+   grupo MedianAgePop.1950 MedianAgePop.2020 MedianAgePop.2050
+ Grupo 1              18.7              20.8              27.0
+ Grupo 2              18.7              29.5              40.1
+ Grupo 3              25.2              40.2              47.7
+ MedianAgePop.2100
+              37.5
+              48.9
+              52.0
+
+Algunos países de cada grupo:
+Grupo 1: Afghanistan, Angola, Bahrain, Bolivia (Plurinational State of), Botswana, Solomon Islands, Burundi, Cambodia, Cameroon, Central African Republic, Chad, Comoros
+Grupo 2: Algeria, Azerbaijan, Bahamas, Bangladesh, Bhutan, Brazil, Belize, Brunei Darussalam, Myanmar, Cabo Verde, Sri Lanka, Colombia
+Grupo 3: Albania, Argentina, Australia, Austria, Armenia, Barbados, Belgium, Bosnia and Herzegovina, Bulgaria, Belarus, Canada, Chile
+
+=== F10. Perfil de cada grupo, 2023 (promedios) ===
+   grupo MedianAgePop  TFR  LE65   LEx  CNMR PopGrowthRate
+ Grupo 1        21.32 3.56 14.45 67.90  0.75          2.17
+ Grupo 2        30.59 1.89 16.95 75.17 -1.40          0.68
+ Grupo 3        41.08 1.40 19.21 79.72  2.90          0.17

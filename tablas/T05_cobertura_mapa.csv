@@ -1,0 +1,238 @@
+"ISO3_code","Location","en_mapa"
+"AFG","Afghanistan",TRUE
+"ALB","Albania",TRUE
+"DZA","Algeria",TRUE
+"ASM","American Samoa",TRUE
+"AND","Andorra",TRUE
+"AGO","Angola",TRUE
+"ATG","Antigua and Barbuda",TRUE
+"AZE","Azerbaijan",TRUE
+"ARG","Argentina",TRUE
+"AUS","Australia",TRUE
+"AUT","Austria",TRUE
+"BHS","Bahamas",TRUE
+"BHR","Bahrain",TRUE
+"BGD","Bangladesh",TRUE
+"ARM","Armenia",TRUE
+"BRB","Barbados",TRUE
+"BEL","Belgium",TRUE
+"BMU","Bermuda",TRUE
+"BTN","Bhutan",TRUE
+"BOL","Bolivia (Plurinational State of)",TRUE
+"BIH","Bosnia and Herzegovina",TRUE
+"BWA","Botswana",TRUE
+"BRA","Brazil",TRUE
+"BLZ","Belize",TRUE
+"SLB","Solomon Islands",TRUE
+"VGB","British Virgin Islands",TRUE
+"BRN","Brunei Darussalam",TRUE
+"BGR","Bulgaria",TRUE
+"MMR","Myanmar",TRUE
+"BDI","Burundi",TRUE
+"BLR","Belarus",TRUE
+"KHM","Cambodia",TRUE
+"CMR","Cameroon",TRUE
+"CAN","Canada",TRUE
+"CPV","Cabo Verde",TRUE
+"CYM","Cayman Islands",TRUE
+"CAF","Central African Republic",TRUE
+"LKA","Sri Lanka",TRUE
+"TCD","Chad",TRUE
+"CHL","Chile",TRUE
+"CHN","China",TRUE
+"TWN","China, Taiwan Province of China",TRUE
+"COL","Colombia",TRUE
+"COM","Comoros",TRUE
+"MYT","Mayotte",TRUE
+"COG","Congo",TRUE
+"COD","Democratic Republic of the Congo",TRUE
+"COK","Cook Islands",TRUE
+"CRI","Costa Rica",TRUE
+"HRV","Croatia",TRUE
+"CUB","Cuba",TRUE
+"CYP","Cyprus",TRUE
+"CZE","Czechia",TRUE
+"BEN","Benin",TRUE
+"DNK","Denmark",TRUE
+"DMA","Dominica",TRUE
+"DOM","Dominican Republic",TRUE
+"ECU","Ecuador",TRUE
+"SLV","El Salvador",TRUE
+"GNQ","Equatorial Guinea",TRUE
+"ETH","Ethiopia",TRUE
+"ERI","Eritrea",TRUE
+"EST","Estonia",TRUE
+"FRO","Faroe Islands",TRUE
+"FLK","Falkland Islands (Malvinas)",TRUE
+"FJI","Fiji",TRUE
+"FIN","Finland",TRUE
+"FRA","France",TRUE
+"GUF","French Guiana",TRUE
+"PYF","French Polynesia",TRUE
+"DJI","Djibouti",TRUE
+"GAB","Gabon",TRUE
+"GEO","Georgia",TRUE
+"GMB","Gambia",TRUE
+"PSE","State of Palestine",TRUE
+"DEU","Germany",TRUE
+"GHA","Ghana",TRUE
+"GIB","Gibraltar",FALSE
+"KIR","Kiribati",TRUE
+"GRC","Greece",TRUE
+"GRL","Greenland",TRUE
+"GRD","Grenada",TRUE
+"GLP","Guadeloupe",TRUE
+"GUM","Guam",TRUE
+"GTM","Guatemala",TRUE
+"GIN","Guinea",TRUE
+"GUY","Guyana",TRUE
+"HTI","Haiti",TRUE
+"VAT","Holy See",TRUE
+"HND","Honduras",TRUE
+"HKG","China, Hong Kong SAR",TRUE
+"HUN","Hungary",TRUE
+"ISL","Iceland",TRUE
+"IND","India",TRUE
+"IDN","Indonesia",TRUE
+"IRN","Iran (Islamic Republic of)",TRUE
+"IRQ","Iraq",TRUE
+"IRL","Ireland",TRUE
+"ISR","Israel",TRUE
+"ITA","Italy",TRUE
+"CIV","Côte d'Ivoire",TRUE
+"JAM","Jamaica",TRUE
+"JPN","Japan",TRUE
+"KAZ","Kazakhstan",TRUE
+"JOR","Jordan",TRUE
+"KEN","Kenya",TRUE
+"PRK","Dem. People's Republic of Korea",TRUE
+"KOR","Republic of Korea",TRUE
+"XKX","Kosovo (under UNSC res. 1244)",TRUE
+"KWT","Kuwait",TRUE
+"KGZ","Kyrgyzstan",TRUE
+"LAO","Lao People's Democratic Republic",TRUE
+"LBN","Lebanon",TRUE
+"LSO","Lesotho",TRUE
+"LVA","Latvia",TRUE
+"LBR","Liberia",TRUE
+"LBY","Libya",TRUE
+"LIE","Liechtenstein",TRUE
+"LTU","Lithuania",TRUE
+"LUX","Luxembourg",TRUE
+"MAC","China, Macao SAR",TRUE
+"MDG","Madagascar",TRUE
+"MWI","Malawi",TRUE
+"MYS","Malaysia",TRUE
+"MDV","Maldives",TRUE
+"MLI","Mali",TRUE
+"MLT","Malta",TRUE
+"MTQ","Martinique",TRUE
+"MRT","Mauritania",TRUE
+"MUS","Mauritius",TRUE
+"MEX","Mexico",TRUE
+"MCO","Monaco",TRUE
+"MNG","Mongolia",TRUE
+"MDA","Republic of Moldova",TRUE
+"MNE","Montenegro",TRUE
+"MSR","Montserrat",TRUE
+"MAR","Morocco",TRUE
+"MOZ","Mozambique",TRUE
+"OMN","Oman",TRUE
+"NAM","Namibia",TRUE
+"NRU","Nauru",TRUE
+"NPL","Nepal",TRUE
+"NLD","Netherlands",TRUE
+"CUW","Curaçao",TRUE
+"ABW","Aruba",TRUE
+"SXM","Sint Maarten (Dutch part)",TRUE
+"BES","Bonaire, Sint Eustatius and Saba",TRUE
+"NCL","New Caledonia",TRUE
+"VUT","Vanuatu",TRUE
+"NZL","New Zealand",TRUE
+"NIC","Nicaragua",TRUE
+"NER","Niger",TRUE
+"NGA","Nigeria",TRUE
+"NIU","Niue",TRUE
+"NOR","Norway",TRUE
+"MNP","Northern Mariana Islands",TRUE
+"FSM","Micronesia (Fed. States of)",TRUE
+"MHL","Marshall Islands",TRUE
+"PLW","Palau",TRUE
+"PAK","Pakistan",TRUE
+"PAN","Panama",TRUE
+"PNG","Papua New Guinea",TRUE
+"PRY","Paraguay",TRUE
+"PER","Peru",TRUE
+"PHL","Philippines",TRUE
+"POL","Poland",TRUE
+"PRT","Portugal",TRUE
+"GNB","Guinea-Bissau",TRUE
+"TLS","Timor-Leste",TRUE
+"PRI","Puerto Rico",TRUE
+"QAT","Qatar",TRUE
+"REU","Réunion",TRUE
+"ROU","Romania",TRUE
+"RUS","Russian Federation",TRUE
+"RWA","Rwanda",TRUE
+"BLM","Saint Barthélemy",TRUE
+"SHN","Saint Helena",TRUE
+"KNA","Saint Kitts and Nevis",TRUE
+"AIA","Anguilla",TRUE
+"LCA","Saint Lucia",TRUE
+"MAF","Saint Martin (French part)",TRUE
+"SPM","Saint Pierre and Miquelon",TRUE
+"VCT","Saint Vincent and the Grenadines",TRUE
+"SMR","San Marino",TRUE
+"STP","Sao Tome and Principe",TRUE
+"SAU","Saudi Arabia",TRUE
+"SEN","Senegal",TRUE
+"SRB","Serbia",TRUE
+"SYC","Seychelles",TRUE
+"SLE","Sierra Leone",TRUE
+"SGP","Singapore",TRUE
+"SVK","Slovakia",TRUE
+"VNM","Viet Nam",TRUE
+"SVN","Slovenia",TRUE
+"SOM","Somalia",TRUE
+"ZAF","South Africa",TRUE
+"ZWE","Zimbabwe",TRUE
+"ESP","Spain",TRUE
+"SSD","South Sudan",TRUE
+"SDN","Sudan",TRUE
+"ESH","Western Sahara",TRUE
+"SUR","Suriname",TRUE
+"SWZ","Eswatini",TRUE
+"SWE","Sweden",TRUE
+"CHE","Switzerland",TRUE
+"SYR","Syrian Arab Republic",TRUE
+"TJK","Tajikistan",TRUE
+"THA","Thailand",TRUE
+"TGO","Togo",TRUE
+"TKL","Tokelau",TRUE
+"TON","Tonga",TRUE
+"TTO","Trinidad and Tobago",TRUE
+"ARE","United Arab Emirates",TRUE
+"TUN","Tunisia",TRUE
+"TUR","Türkiye",TRUE
+"TKM","Turkmenistan",TRUE
+"TCA","Turks and Caicos Islands",TRUE
+"TUV","Tuvalu",TRUE
+"UGA","Uganda",TRUE
+"UKR","Ukraine",TRUE
+"MKD","North Macedonia",TRUE
+"EGY","Egypt",TRUE
+"GBR","United Kingdom",TRUE
+"GGY","Guernsey",TRUE
+"JEY","Jersey",TRUE
+"IMN","Isle of Man",TRUE
+"TZA","United Republic of Tanzania",TRUE
+"USA","United States of America",TRUE
+"VIR","United States Virgin Islands",TRUE
+"BFA","Burkina Faso",TRUE
+"URY","Uruguay",TRUE
+"UZB","Uzbekistan",TRUE
+"VEN","Venezuela (Bolivarian Republic of)",TRUE
+"WLF","Wallis and Futuna Islands",TRUE
+"WSM","Samoa",TRUE
+"YEM","Yemen",TRUE
+"ZMB","Zambia",TRUE

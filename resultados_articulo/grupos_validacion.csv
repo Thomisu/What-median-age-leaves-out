@@ -1,0 +1,201 @@
+"LocID","ISO3_code","Region","fold"
+4,"AFG","Asia",5
+8,"ALB","Europe",4
+12,"DZA","Africa",1
+24,"AGO","Africa",1
+31,"AZE","Asia",2
+32,"ARG","Latin America and the Caribbean",5
+36,"AUS","Oceania",3
+40,"AUT","Europe",2
+44,"BHS","Latin America and the Caribbean",3
+48,"BHR","Asia",2
+50,"BGD","Asia",1
+51,"ARM","Asia",1
+52,"BRB","Latin America and the Caribbean",4
+56,"BEL","Europe",5
+64,"BTN","Asia",2
+68,"BOL","Latin America and the Caribbean",1
+70,"BIH","Europe",4
+72,"BWA","Africa",2
+76,"BRA","Latin America and the Caribbean",2
+84,"BLZ","Latin America and the Caribbean",3
+90,"SLB","Oceania",1
+96,"BRN","Asia",1
+100,"BGR","Europe",4
+104,"MMR","Asia",4
+108,"BDI","Africa",5
+112,"BLR","Europe",4
+116,"KHM","Asia",3
+120,"CMR","Africa",4
+124,"CAN","Northern America",4
+132,"CPV","Africa",3
+140,"CAF","Africa",5
+144,"LKA","Asia",5
+148,"TCD","Africa",3
+152,"CHL","Latin America and the Caribbean",5
+156,"CHN","Asia",4
+158,"TWN","Asia",3
+170,"COL","Latin America and the Caribbean",2
+174,"COM","Africa",2
+175,"MYT","Africa",2
+178,"COG","Africa",2
+180,"COD","Africa",3
+188,"CRI","Latin America and the Caribbean",5
+191,"HRV","Europe",5
+192,"CUB","Latin America and the Caribbean",3
+196,"CYP","Asia",2
+203,"CZE","Europe",4
+204,"BEN","Africa",2
+208,"DNK","Europe",3
+214,"DOM","Latin America and the Caribbean",1
+218,"ECU","Latin America and the Caribbean",3
+222,"SLV","Latin America and the Caribbean",2
+226,"GNQ","Africa",3
+231,"ETH","Africa",3
+232,"ERI","Africa",4
+233,"EST","Europe",3
+242,"FJI","Oceania",4
+246,"FIN","Europe",1
+250,"FRA","Europe",3
+254,"GUF","Latin America and the Caribbean",2
+258,"PYF","Oceania",1
+262,"DJI","Africa",2
+266,"GAB","Africa",3
+268,"GEO","Asia",3
+270,"GMB","Africa",1
+275,"PSE","Asia",1
+276,"DEU","Europe",1
+288,"GHA","Africa",1
+296,"KIR","Oceania",3
+300,"GRC","Europe",4
+308,"GRD","Latin America and the Caribbean",4
+312,"GLP","Latin America and the Caribbean",4
+316,"GUM","Oceania",5
+320,"GTM","Latin America and the Caribbean",5
+324,"GIN","Africa",2
+328,"GUY","Latin America and the Caribbean",2
+332,"HTI","Latin America and the Caribbean",1
+340,"HND","Latin America and the Caribbean",4
+344,"HKG","Asia",1
+348,"HUN","Europe",2
+352,"ISL","Europe",5
+356,"IND","Asia",1
+360,"IDN","Asia",2
+364,"IRN","Asia",1
+368,"IRQ","Asia",4
+372,"IRL","Europe",3
+376,"ISR","Asia",2
+380,"ITA","Europe",1
+384,"CIV","Africa",3
+388,"JAM","Latin America and the Caribbean",1
+392,"JPN","Asia",3
+398,"KAZ","Asia",3
+400,"JOR","Asia",5
+404,"KEN","Africa",4
+408,"PRK","Asia",2
+410,"KOR","Asia",3
+412,"XKX","Europe",5
+414,"KWT","Asia",4
+417,"KGZ","Asia",2
+418,"LAO","Asia",5
+422,"LBN","Asia",5
+426,"LSO","Africa",4
+428,"LVA","Europe",3
+430,"LBR","Africa",4
+434,"LBY","Africa",1
+440,"LTU","Europe",2
+442,"LUX","Europe",2
+446,"MAC","Asia",5
+450,"MDG","Africa",1
+454,"MWI","Africa",4
+458,"MYS","Asia",1
+462,"MDV","Asia",3
+466,"MLI","Africa",4
+470,"MLT","Europe",5
+474,"MTQ","Latin America and the Caribbean",1
+478,"MRT","Africa",2
+480,"MUS","Africa",2
+484,"MEX","Latin America and the Caribbean",2
+496,"MNG","Asia",4
+498,"MDA","Europe",2
+499,"MNE","Europe",1
+504,"MAR","Africa",1
+508,"MOZ","Africa",3
+512,"OMN","Asia",5
+516,"NAM","Africa",3
+524,"NPL","Asia",3
+528,"NLD","Europe",5
+531,"CUW","Latin America and the Caribbean",4
+533,"ABW","Latin America and the Caribbean",5
+540,"NCL","Oceania",4
+548,"VUT","Oceania",2
+554,"NZL","Oceania",5
+558,"NIC","Latin America and the Caribbean",3
+562,"NER","Africa",1
+566,"NGA","Africa",3
+578,"NOR","Europe",1
+583,"FSM","Oceania",5
+586,"PAK","Asia",4
+591,"PAN","Latin America and the Caribbean",5
+598,"PNG","Oceania",1
+600,"PRY","Latin America and the Caribbean",5
+604,"PER","Latin America and the Caribbean",3
+608,"PHL","Asia",1
+616,"POL","Europe",2
+620,"PRT","Europe",1
+624,"GNB","Africa",5
+626,"TLS","Asia",5
+630,"PRI","Latin America and the Caribbean",1
+634,"QAT","Asia",1
+638,"REU","Africa",1
+642,"ROU","Europe",1
+643,"RUS","Europe",1
+646,"RWA","Africa",4
+662,"LCA","Latin America and the Caribbean",4
+670,"VCT","Latin America and the Caribbean",3
+678,"STP","Africa",5
+682,"SAU","Asia",4
+686,"SEN","Africa",1
+688,"SRB","Europe",2
+690,"SYC","Africa",5
+694,"SLE","Africa",4
+702,"SGP","Asia",4
+703,"SVK","Europe",4
+704,"VNM","Asia",3
+705,"SVN","Europe",3
+706,"SOM","Africa",2
+710,"ZAF","Africa",5
+716,"ZWE","Africa",4
+724,"ESP","Europe",5
+728,"SSD","Africa",1
+729,"SDN","Africa",5
+732,"ESH","Africa",5
+740,"SUR","Latin America and the Caribbean",1
+748,"SWZ","Africa",3
+752,"SWE","Europe",5
+756,"CHE","Europe",4
+760,"SYR","Asia",5
+762,"TJK","Asia",2
+764,"THA","Asia",5
+768,"TGO","Africa",2
+776,"TON","Oceania",4
+780,"TTO","Latin America and the Caribbean",3
+784,"ARE","Asia",1
+788,"TUN","Africa",5
+792,"TUR","Asia",2
+795,"TKM","Asia",4
+800,"UGA","Africa",5
+804,"UKR","Europe",2
+807,"MKD","Europe",3
+818,"EGY","Africa",5
+826,"GBR","Europe",3
+832,"JEY","Europe",1
+834,"TZA","Africa",4
+840,"USA","Northern America",2
+854,"BFA","Africa",1
+858,"URY","Latin America and the Caribbean",4
+860,"UZB","Asia",4
+862,"VEN","Latin America and the Caribbean",2
+882,"WSM","Oceania",2
+887,"YEM","Asia",3
+894,"ZMB","Africa",5
