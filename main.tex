@@ -1,0 +1,106 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,graphicx,booktabs,xcolor}
+\usepackage[margin=2.35cm,top=2.05cm,bottom=2.15cm]{geometry}
+\usepackage[colorlinks=true,linkcolor=teal,urlcolor=teal]{hyperref}
+\definecolor{ink}{HTML}{163E49}
+\definecolor{accent}{HTML}{A54D25}
+\hypersetup{pdftitle={What median age leaves out},pdfauthor={Thomas Aguilar, Santiago Gómez and Danna Lesley Cruz Reyes}}
+\setlength{\parindent}{0pt}\setlength{\parskip}{5pt}
+\setlength{\emergencystretch}{2em}
+\newcommand{\kicker}[1]{{\small\sffamily\bfseries\color{accent} #1}\par}
+\newcommand{\headline}[1]{{\LARGE\bfseries\raggedright\color{ink} #1\par}\par\medskip}
+\newcommand{\subhead}[1]{\par\medskip{\large\bfseries\color{ink} #1}\par}
+\newcommand{\note}[1]{{\small #1}\par}
+\newcommand{\ruleline}{\par\noindent{\color{ink}\rule{\linewidth}{0.65pt}}\par}
+\input{resultados_articulo/cifras.tex}
+\begin{document}
+{\Huge\bfseries\color{ink} What median age leaves out\par}
+{\Large Fertility, longevity and crude mortality across \nCountries{} countries and areas\par}
+\smallskip
+Thomas Aguilar \enspace$\cdot$\enspace Santiago Gómez \enspace$\cdot$\enspace Danna Cruz 
+\ruleline
+\subhead{Abstract}
+Can median age stand in for other demographic measures when comparing countries? We tested that question using \nRows{} historical country-years from the United Nations' \textit{World Population Prospects 2024} (WPP). Each country's entire history was held out together when evaluating predictions. From median age alone, out-of-sample $R^2$ was \ageTFR{} for fertility, \ageOlder{} for remaining life expectancy at age 65 and \ageCDR{} for crude mortality. Median age therefore carries substantial information about fertility. It leaves most variation in crude mortality unexplained. Applying unsupervised clustering to 2024--2100 projections further separates countries with similar current median ages into distinct ageing trajectories.
+
+\subhead{Two populations near age 31}
+In 2023, among other countries with at least ten million inhabitants, the United Arab Emirates had the median age closest to Colombia's. Their ages differed by less than five months. Their crude death rates differed by more than four deaths per thousand people.
+\begin{center}\small
+\begin{tabular}{@{}lrrrr@{}}\toprule
+ & Median age & Fertility & Remaining life at 65 & Deaths per 1,000\\
+ & (years) & (births/woman) & (years) & population\\\midrule
+\csname @@input\endcsname resultados_articulo/ejemplo.tex 
+\bottomrule\end{tabular}\end{center}
+\begin{center}\includegraphics[width=.88\linewidth]{resultados_articulo/mortalidad_2023.pdf}\end{center}
+\note{\textbf{Figure 1.} Each dot represents a country or area with at least 100,000 inhabitants in 2023. Colombia (COL) and the United Arab Emirates (ARE) are highlighted. Both axes use published WPP estimates.}
+
+\newpage
+\kicker{DATA AND METHODS}
+\headline{How much information does age carry?}
+Median age divides a population into two equally sized groups by chronological age. It does not specify how people are distributed on either side of the midpoint or how long they can expect to live. Sanderson and Scherbov [2] showed why remaining life expectancy offers a distinct perspective on ageing. We examine what can be inferred about three familiar demographic indicators when only the midpoint is known.
+
+\subhead{Countries, years and units}
+We used the WPP 2024 medium-series file [1]. Its 237 countries and areas have 151 annual records each from 1950 to 2100. An additional January 2101 stock allows the final annual population change to be checked. Regional aggregates and the published world total were kept separate. For comparisons across countries we fixed eligibility at 100,000 residents on 1 July 2023. This excluded \nSmall{} locations, leaving \popShare\% of the 2023 population. We gave each eligible country-year equal weight. Every model uses the same complete sample of \nRows{} records from 1950--2023.
+
+Total fertility rate (TFR) is births per woman under current age-specific fertility rates. Remaining life expectancy at age 65 (LE65) is years of life under current period mortality rates for someone who has reached 65. The crude death rate (CDR) is annual deaths per thousand population and reflects both age composition and mortality. Death rates with age held constant would answer a different question.
+
+\subhead{A country-level test}
+We partitioned countries into five folds, balanced within six UN geographic regions. For each fold we fitted the model on the other countries and predicted every year for the held-out countries. The natural cubic spline uses four degrees of freedom, with knots set on training data. A second spline adds region as an additive effect. Four regression forests [3] use the same folds and settings (250 trees, all candidate predictors considered per split, minimum node size 30).
+\begin{itemize}\setlength\itemsep{1pt}
+\item \textbf{Age} uses median age alone. \textbf{Context} adds calendar year and region.
+\item \textbf{Cross-domain} adds net migration per thousand and indicators from outside the outcome's demographic domain. For fertility, these are LE65, CDR, life expectancy at birth and infant mortality. For either mortality outcome, they are TFR, crude birth rate and mean age at childbearing.
+\item \textbf{Broad} includes all of those measures and net reproduction rate, excluding the outcome itself. This deliberately exposes the gain available from closely related measures.
+\end{itemize}
+
+\subhead{What counts as an improvement?}
+We pooled the held-out predictions and calculated root mean squared error (RMSE) in the original units, and $R^2=1-\sum(y-\hat y)^2/\sum(y-\bar y)^2$. For the cross-domain comparison we also resampled entire countries 1,000 times, pairing predictions from both models. Percentile intervals describe variation across held-out country histories conditional on the fitted models.
+
+\newpage
+\kicker{RESULTS}
+\headline{Fertility tracks median age more closely than crude mortality}
+\textbf{Table 1.} Predictions for countries absent from model fitting, 1950--2023. Smaller RMSE and larger $R^2$ indicate better predictive performance. RMSE units are births per woman, remaining years at 65 and deaths per thousand, respectively.
+\begin{center}\small\renewcommand{\arraystretch}{1.14}
+\begin{tabular}{@{}lrrrrrr@{}}\toprule
+ &\multicolumn{2}{c}{Fertility} &\multicolumn{2}{c}{Life at 65} &\multicolumn{2}{c}{Crude deaths}\\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-7}
+Predictors & RMSE & $R^2$ & RMSE & $R^2$ & RMSE & $R^2$\\\midrule
+\csname @@input\endcsname resultados_articulo/modelos.tex 
+\bottomrule\end{tabular}\end{center}
+The cross-domain comparison holds the model family, calendar year, age and region constant. Adding migration and the complementary indicators reduced RMSE by \gainTFR\% for fertility (95\% interval \ciTFR\%), \gainOlder\% for LE65 (\ciOlder\%) and \gainCDR\% for CDR (\ciCDR\%). The mortality interval includes zero, so the average gain for CDR is sensitive to which countries are included. The broad forest also uses related measures, including net reproduction rate to estimate fertility.
+\begin{center}\includegraphics[width=.99\linewidth]{resultados_articulo/validacion.pdf}\end{center}
+\note{\textbf{Figure 2.} All \nRows{} held-out country-years per panel. Colour intensifies where predictions concentrate. Dots show observations in sparse areas. The diagonal marks exact agreement. A point below the line means the model underestimated that country-year. Axis ranges are shared vertically within each outcome.}
+
+\newpage
+\kicker{INTERPRETATION}
+\headline{What to report alongside median age}
+The Colombia comparison illustrates how much a single pair can differ. To put it in context, we matched each of the \nCountries{} locations to its closest neighbour by median age in 2023. The median absolute age difference was \gapAge{} years. Across those matches, the median absolute gaps were \gapFert{} births per woman, \gapLife{} years of remaining life at 65 and \gapDeaths{} deaths per thousand. Each location contributed once as the focal country. Matches can share neighbours, so these are descriptive gaps.
+
+The companion analysis gives another perspective. In 2023, median age ranked countries much like a composite index constructed without median age (Spearman correlation 0.956). Agreement on a broad ranking can coexist with large errors for an individual outcome, as the mortality results show. For comparisons of fertility, reporting births per woman preserves differences hidden by age alone. For later-life survival, report LE65 directly. For mortality burden, give the crude death rate and state that populations with different age structures can have different crude rates even under similar age-specific mortality.
+
+\subhead{Unsupervised regimes in projected age trajectories}
+Historical models show what median age misses at a given point in time; unsupervised clustering reveals how countries diverge over the projection horizon. Using the WPP 2024 medium variant for 2024--2100, we derived structural mean age trajectories from WPP fertility, life expectancy and median age projections alongside median age for all \nCountries{} eligible locations. Whereas median age splits the population in half, mean age responds to the upper tail of older adults; the gap between them captures distributional skewness. We standardized the 77-year trajectories of median age, mean age and their difference, and partitioned countries into four regimes via $k$-means clustering ($k=4$, 50 random starts).
+
+\begin{center}\includegraphics[width=.99\linewidth]{resultados_articulo/proyecciones_clusters.pdf}\end{center}
+\note{\textbf{Figure 3.} Projected trajectories of mean and median age across \nCountries{} countries (2024--2100), grouped by $k$-means clustering. Thin lines show individual countries; thick lines show cluster centroids. Crossings between mean and median age mark shifts from young-skewed to old-skewed age distributions.}
+
+The clusters separate demographic futures that single-year comparisons obscure. In 2023, Colombia and the United Arab Emirates had nearly identical median ages, yet $k$-means assigns Colombia to the \textit{\colRegime{}} regime and the United Arab Emirates to the \textit{\areRegime{}} regime. Locations undergoing rapid fertility decline see median age overtake mean age as large cohorts move past midlife, whereas populations with sustained high fertility retain a wide positive gap between mean and median age through 2100.
+
+\subhead{Checks on the published data}
+The sum of national midyear populations differed from the published world population by at most 14 people over 1950--2100. Births less deaths agreed with published natural change to the precision of the source. The change in consecutive January stocks agreed with published population change at that precision. A separate comparison of population change with natural change plus net migration found a maximum absolute difference of 4,862 people (Ukraine, 1989). We retain the published indicators and report the residual in the companion analysis.
+
+\subhead{Limits of inference}
+WPP estimates combine evidence from censuses, registration and surveys with modelling. Predicting one estimate from another tests consistency within that system. Countries share global time trends, and country holdouts assess transfer across locations within the historical period. The ten country-years with the highest CDR account for 25.3\% of squared error for the cross-domain mortality forest. The intervals omit uncertainty in WPP inputs and model refitting. The 2023 size threshold also selects the historical sample retrospectively. Results for small territories may differ.
+
+WPP puts global median age at 30.36 years in 2023. Its medium projection places it at 36.07 in 2050 and 42.13 in 2100. These are conditional projections. Across the same 200 locations, the median spread in country median age across the low, medium and high fertility variants is 5.43 years in 2050 and 16.20 years in 2100. This spread measures sensitivity to fertility assumptions. All model scores in this paper use historical estimates only.
+
+\subhead{References and reproducibility}
+\small
+[1] UN DESA, Population Division (2024). \href{https://population.un.org/wpp/}{World Population Prospects 2024}. Data, medium variant. \href{https://population.un.org/wpp/assets/Files/WPP2024_Methodology-Report_Final.pdf}{Methodology report}, UN DESA/POP/2024/DC/NO.10.
+
+[2] Sanderson, W.~C. and Scherbov, S. (2005). \href{https://doi.org/10.1038/nature03593}{Average remaining lifetimes can increase as human populations age}. \textit{Nature}, 435, 811--813.
+
+[3] Wright, M.~N. and Ziegler, A. (2017). \href{https://doi.org/10.18637/jss.v077.i01}{ranger: A Fast Implementation of Random Forests for High Dimensional Data in C++ and R}. \textit{Journal of Statistical Software}, 77(1), 1--17.
+
+The accompanying R script \texttt{analisis\_articulo.R} regenerates the figures, tables, country-fold assignments, held-out predictions and projection clusters from the compressed UN file.
+\end{document}

@@ -1,0 +1,145 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[english]{babel}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{amsmath,amssymb,graphicx,booktabs,xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!45!black,citecolor=blue!45!black,urlcolor=blue!45!black]{hyperref}
+\setlength{\parskip}{5pt}
+\setlength{\parindent}{0pt}
+\setlength{\emergencystretch}{2em}
+\newcommand{\pendiente}[1]{\par\smallskip{\small\color{gray}\textit{Por completar: #1}}\par\smallskip}
+\newcommand{\pending}[1]{\par\smallskip{\small\color{gray}\textit{To complete: #1}}\par\smallskip}
+
+\title{\textcolor{blue}{Median age and complementary indicators of population ageing: a descriptive comparison}}
+\author{Thomas Aguilar \and Santiago Gómez \and Danna Lesley Cruz Reyes}
+\date{Working draft for review}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\textcolor{blue}{This study examines whether median age summarizes complementary demographic indicators using WPP 2024 historical estimates for 1950--2023. Country-grouped five-fold cross-validation compares median age alone, median age plus region, and a random forest using other indicators. Median age alone yields $R^2=0.800$ for fertility, $0.589$ for life expectancy at 65 and $0.140$ for the crude death rate. The full model has lower reported errors, but it also differs in flexibility and includes indicators related by construction to the targets. The current comparison therefore suggests incomplete predictive information in median age, without isolating how much of the gain comes from additional indicators rather than model flexibility. The final sample and robustness checks must be documented before a definitive conclusion.}
+\end{abstract}
+
+\section{Introduction}\label{sec:intro}
+Population ageing is usually summarized in a single number: the median age. It is simple, comparable across countries and available for every year of the United Nations’ World Population Prospects 2024 (WPP 2024). Yet a single indicator can hide as much as it reveals. Two countries with the same median age may have very different fertility, life expectancy at older ages, mortality and migration profiles. Their ageing paths may also differ in speed and in how sensitive they are to the demographic scenario assumed. This paper asks whether the median age is enough to describe how the world is ageing, and where it falls short.
+
+To answer this, we use the WPP 2024 medium-variant demographic indicators for 237 countries and areas between 1950 and 2100. The series covers historical estimates up to 2023 and projections thereafter. We first clean the data and run accounting checks. Country totals must match the world total, births minus deaths must equal natural change, and population change must equal natural change plus net migration. We then separate countries from regional aggregates, assign each country to its UN region and \textcolor{blue}{identify territories with fewer than 100,000 inhabitants and state how they are handled in the comparisons}.
+
+\textcolor{blue}{The central question is whether countries with similar median ages also have similar fertility, mortality, and longevity profiles. The basic analysis will compare median age with these complementary indicators using descriptive tables and graphs. Historical estimates and projected trajectories will be presented separately.}The proposed analyses will be documented with reproducible code and outputs. Their results will be used to assess when median age provides a useful summary of population ageing and what additional information the other indicators contribute. No conclusion is assumed in advance.
+
+
+
+{\color{blue}\noindent\textbf{Revisión docente, 9 de diciembre de 2026.} Ya hay resultados y el resumen se ha actualizado para reflejarlos. Especifiquen los modelos A y B, sus transformaciones, la lista de predictores de C y el tamaño final de la muestra. Para atribuir la ganancia a los indicadores, comparen también un Random Forest con solo edad mediana y otro con los indicadores adicionales, usando los mismos pliegues por país y selección interna. Excluyan predictores que reconstruyan mecánicamente cada respuesta y documenten los cambios. Mantengan las conclusiones provisionales hasta comprobar esa comparación; completen referencias, figura y controles, y retiren las instrucciones ya resueltas.\par}
+
+\section{Data and methods}\label{sec:metodos}
+\subsection{Data and scope}
+The proposed analysis uses the WPP 2024 indicators described in the introduction. The final list of countries and areas, historical period, projection variants and treatment of aggregates will be documented. Accounting checks require compatible units and periods; any differences will be investigated rather than silently forced to zero.
+\subsection{A focused comparison}
+\textcolor{blue}{The comparison focuses on median age and complementary demographic indicators in the selected countries and years. Similar median ages will not be assumed to imply identical demographic profiles.}
+\textcolor{blue}{\textit{To complete: specify the countries, years, units, and indicators actually included in the comparison.}}
+\textcolor{blue}{Any comparison between projection variants will be interpreted as conditional on their demographic assumptions.}
+\subsection{Evaluation}
+\textcolor{blue}{Historical estimates will be reported separately from projected trajectories. Comparisons will use consistent units and coverage; they will not be interpreted as causal effects or independently validated forecasts.}
+\pending{List the analyses actually implemented and provide reproducible outputs. Do not state that the code has established conclusions before results are available.}
+
+\subsection{Predictive sufficiency test}
+To assess whether median age summarizes the remaining demographic profile,
+we predict each complementary indicator (total fertility rate, life expectancy
+at 65, crude death rate) using three nested sets of predictors: median age
+alone, median age plus region, and a random forest using all other indicators.
+Models are trained on historical estimates only (1950--2023); projections are
+excluded because they are model outputs. Performance is evaluated out of sample
+with five-fold cross-validation grouped by country, so that no country appears
+in both training and test sets, and reported as RMSE and $R^2$. A small gap
+between the median-age-only model and the full model would indicate that
+median age is a sufficient summary; a large gap would indicate that the other
+indicators carry additional information. Results are predictive associations,
+not causal effects.
+
+\section{Results}\label{sec:resultados}
+\pending{Students will insert the actual results here.}
+\subsection{Final sample and data quality}
+\pending{Report final counts, exclusions, missingness and a concise descriptive table, with units and sources.}
+\subsection{Main analysis}
+Table~\ref{tab:suff} reports out-of-sample performance for the three
+predictor sets, using historical estimates (1950--2023) and five-fold
+cross-validation grouped by country. Median age alone explains most of the
+variation in total fertility (TFR; $R^2 = 0.800$), a smaller share of
+life expectancy at 65 (LE65; $R^2 = 0.589$), and very little of the crude
+death rate (CDR; $R^2 = 0.140$). Adding region improves performance only
+modestly: $R^2$ rises by 0.008 for TFR, 0.048 for LE65 and 0.085 for CDR.
+In contrast, the random forest using the remaining indicators reduces
+out-of-sample RMSE by 60\% for TFR (0.913 to 0.363), 57\% for LE65 (1.616
+to 0.689) and 79\% for CDR (6.099 to 1.277), reaching $R^2$ above 0.92 in
+all three cases.
+
+\begin{table}[ht]
+\centering
+\caption{Out-of-sample performance by predictor set (country-grouped
+5-fold cross-validation, 1950--2023). RMSE is in the units of each target:
+births per woman (TFR), years (LE65) and deaths per 1,000 population (CDR).}
+\label{tab:suff}
+\begin{tabular}{lcccccc}
+\toprule
+ & \multicolumn{2}{c}{TFR} & \multicolumn{2}{c}{LE65} & \multicolumn{2}{c}{CDR} \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-7}
+Predictors & RMSE & $R^2$ & RMSE & $R^2$ & RMSE & $R^2$ \\
+\midrule
+A: Median age only      & 0.913 & 0.800 & 1.616 & 0.589 & 6.099 & 0.140 \\
+B: Median age + region  & 0.895 & 0.808 & 1.520 & 0.637 & 5.790 & 0.225 \\
+C: Random forest, all   & 0.363 & 0.968 & 0.689 & 0.925 & 1.277 & 0.962 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\pending{Insert the number of countries and country-year observations used,
+and a figure of observed versus predicted values for models A and C.}
+\pending{Present the selected estimates or common evaluation metrics. Include one interpretable table and a figure with sample, period, units and uncertainty where relevant. Do not populate these spaces with invented values.}
+\subsection{Sensitivity and checks}
+\pending{Report the checks defined in the methods, including any failures or limitations.}
+
+\section{Discussion}\label{sec:discusion}
+The results indicate that median age is an informative but incomplete
+summary of population ageing. For fertility, it captures most of the
+cross-country and temporal variation, which is consistent with the close
+link between falling fertility and population ageing. For life expectancy
+at 65 it is a weaker proxy, and for the crude death rate it is nearly
+uninformative on its own. The latter is expected: crude mortality is high
+both in very young populations with high mortality and in very old
+populations, so its relationship with median age is not monotonic.
+
+Region adds little beyond median age, so the missing information does not
+appear to be a simple regional effect. The large gain from the full model
+shows that the other indicators jointly carry information that median age
+does not. This should be read with caution. Some predictors are related to
+the targets by construction (for example, life expectancy at birth and at
+65), so part of the gain reflects demographic accounting relations rather
+than independent information. In addition, the full model is more flexible
+than the median-age-only model, and part of the gap may reflect model
+flexibility. \pending{Report the robustness checks: targets without
+mechanically related predictors, and a random forest using median age only.}
+
+These are predictive associations, not causal effects, and they use
+estimates that are themselves modelled by the United Nations, particularly
+for countries with limited data. Projections were excluded, so the results
+do not speak to future trajectories.
+\pending{Interpret the results relative to the question and cited studies. Distinguish association, prediction and scenario comparisons. Discuss limitations using the actual evidence.}
+\section{Conclusions}\label{sec:conclusiones}
+\pending{The teacher can review this structure now; substantive conclusions require the students' results.}
+\begin{enumerate}
+\item Median age alone predicts fertility well ($R^2 = 0.800$) but is a
+weaker summary of life expectancy at 65 ($R^2 = 0.589$) and nearly
+uninformative for the crude death rate ($R^2 = 0.140$), based on
+historical estimates for the countries in the sample.
+\item \textcolor{blue}{The full random forest has 57--79\% lower reported out-of-sample RMSE than model A. This gap combines changes in predictors and model flexibility, so it does not yet isolate the information added by the indicators.}
+\item The main limitation is the mechanical overlap among indicators and the
+difference in flexibility between models; a median-age-only random forest
+and targets without related predictors are the next checks.
+\end{enumerate}
+
+\section*{References to complete}
+\pending{Insert the complete, verified references cited in the introduction and methods. Template demonstration references are not evidence for this study.}
+
+\end{document}

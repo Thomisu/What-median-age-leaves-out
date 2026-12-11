@@ -1,0 +1,17 @@
+REVISIÓN TRANQUILA DEL BORRADOR | 30 de noviembre de 2026
+
+Artículo (Thomas Aguilar y Santiago Gómez)
+
+Se propuso un título que responde a la introducción y se eliminaron afirmaciones de conclusiones ya obtenidas. El contraste entre variantes no aísla por sí solo un efecto causal. La introducción coincide ampliamente con la del proyecto de Carlos y Juan: conviene confirmar el material de partida y diferenciar el enfoque y la redacción de cada pareja.
+
+QUÉ CAMBIÓ
+Se preparó articulo_thomas_aguilar_santiago_gomez.tex como versión independiente para continuar el artículo. Se conservan los archivos originales. Se organiza en introducción, datos y métodos, resultados, discusión y conclusiones. Los métodos añadidos son una propuesta para confirmar, no una descripción certificada de ejecuciones. Danna Lesley Cruz Reyes figura como tercera autora. Los campos de nombre pendientes están marcados expresamente.
+
+PARA LA DOCENTE
+Revisar la pregunta y el título, confirmar el diseño y los supuestos, y revisar la estructura del cierre. No hay conclusiones numéricas nuevas.
+
+PARA LA PAREJA
+Confirmar autores y fuente, cerrar la metodología antes del análisis, incorporar tablas y figuras de sus resultados y, después, completar resumen, discusión y conclusiones. Reemplazar todos los textos entre corchetes y las ayudas grises antes de entregar. No usar proyecciones como observaciones futuras ni incluir resultados sin sus salidas reproducibles.
+
+COMPILACIÓN
+Compilar el archivo revisado de manera independiente con pdfLaTeX. El archivo original permanece disponible.

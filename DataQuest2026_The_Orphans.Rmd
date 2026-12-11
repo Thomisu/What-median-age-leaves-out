@@ -1,0 +1,832 @@
+---
+title: "DataQuest 2026 · The Orphans"
+subtitle: "Depuración, regiones, figuras y tablas (WPP 2024)"
+date: "`r format(Sys.Date(), '%d/%m/%Y')`"
+output:
+  html_document:
+    toc: true
+    toc_float: true
+    toc_depth: 3
+    code_folding: hide
+    theme: flatly
+    df_print: paged
+---
+
+```{r setup, include=FALSE}
+if (.Platform$OS.type == "windows" && !l10n_info()[["UTF-8"]]) {
+  Sys.setlocale("LC_CTYPE", ".UTF-8")
+}
+knitr::opts_chunk$set(
+  echo = TRUE, message = FALSE, warning = TRUE, error = FALSE,
+  fig.width = 9, fig.height = 5.5, fig.align = "center", dpi = 120
+)
+```
+
+# Cómo leer el análisis
+
+Este cuaderno sigue la evolución de la edad mediana mundial y compara las trayectorias de los países y áreas. Los totales mundiales y regionales proceden de los agregados publicados por Naciones Unidas. Las comparaciones entre países especifican si cada uno tiene el mismo peso o si se pondera por población. [Fuente y documentación de WPP 2024](https://population.un.org/wpp/)
+
+Use el índice para llegar a las figuras F01–F10 o al resumen numérico. El código se puede desplegar junto a cada resultado.
+
+## Reproducción
+
+**Instalación (una sola vez, en la consola):**
+
+``` r
+install.packages(c("rmarkdown", "knitr", "ggplot2", "sf",
+                   "rnaturalearthdata", "zip"))
+```
+
+El paquete `cluster` ya viene con R.
+
+**Ubicación de los datos:** el archivo `WPP2024_Demographic_Indicators_Medium_csv.gz` debe estar en la **misma carpeta que este archivo .Rmd** (al tejer o ejecutar chunks, RStudio usa esa carpeta como directorio de trabajo; compruébalo con `getwd()`).
+
+**Salidas:** carpetas `datos_limpios/`, `figuras/` y `tablas/`, y un `.zip` con figuras y tablas.
+
+```{r librerias}
+ruta <- "WPP2024_Demographic_Indicators_Medium_csv.gz"
+
+UMBRAL_SALTO_LEX <- 5     # años de cambio entre años consecutivos (ilustrativo)
+UMBRAL_PEQUENO   <- 100   # población 2023 en miles (100 = 100.000 habitantes)
+
+stopifnot(file.exists(ruta))   # si falla, revisa getwd()
+```
+
+# Parte 1. Depuración
+
+## 1. Carga
+
+```{r carga}
+texto <- c("Notes", "ISO3_code", "ISO2_code", "Location", "LocTypeName", "Variant")
+cabecera <- names(read.csv(ruta, nrows = 0, fileEncoding = "UTF-8-BOM"))
+tipos <- ifelse(cabecera %in% texto, "character", "numeric")
+datos <- read.csv(ruta, colClasses = tipos, na.strings = "", fileEncoding = "UTF-8-BOM")
+stopifnot(all(datos$Variant == "Medium"),
+          setequal(datos$Time, 1950:2101), !anyDuplicated(datos[, c("LocID", "Time")]))
+
+dim(datos)
+```
+
+## 2. Preparación
+
+```{r preparacion}
+# El archivo incluye enero de 2101 para poder cerrar el balance anual de 2100.
+cierre <- datos[datos$Time == 2101, c("LocID", "TPopulation1Jan")]
+datos <- datos[datos$Time <= 2100, ]
+
+datos$Etapa <- ifelse(datos$Time <= 2023, "Estimación", "Proyección media")
+
+datos$tipo <- ifelse(!is.na(datos$ISO3_code), "pais",
+                     ifelse(datos$LocTypeName %in% "World", "mundo", "agregado"))
+
+datos$LocTypeName[datos$tipo == "agregado" & is.na(datos$LocTypeName)] <-
+  "Agrupación sin etiqueta"
+
+# Columnas sin uso analítico. ParentID se conserva (jerarquía país -> subregión)
+sobran <- c("VarID", "Variant", "SortOrder", "SDMX_code", "LocTypeID")
+datos  <- datos[, !names(datos) %in% sobran]
+
+dim(datos)                        # 83805    64
+```
+
+## 3. Separar en tres tablas excluyentes
+
+```{r separar}
+paises    <- datos[datos$tipo == "pais",     ]
+agregados <- datos[datos$tipo == "agregado", ]
+mundo     <- datos[datos$tipo == "mundo",    ]
+
+# Subregión de cada país (vía ParentID)
+ubic <- datos[!duplicated(datos$LocID), c("LocID", "Location")]
+paises$Subregion <- ubic$Location[match(paises$ParentID, ubic$LocID)]
+
+# 5 países (Bermuda, Canadá, Groenlandia, San Pedro y Miquelón, EE. UU.) tienen
+# como padre el ID 918, que no es una fila del archivo; se etiqueta a mano
+paises$Subregion[paises$ParentID %in% 918] <- "Northern America"
+
+# Región (la región es el padre de cada subregión)
+subreg <- datos[datos$LocTypeName %in% "Subregion" & !duplicated(datos$LocID),
+                c("Location", "ParentID")]
+subreg$Region <- ubic$Location[match(subreg$ParentID, ubic$LocID)]
+
+paises$Region <- subreg$Region[match(paises$Subregion, subreg$Location)]
+paises$Region[paises$ParentID %in% 918] <- "Northern America"
+```
+
+## 4. Marcas de calidad (no eliminan nada)
+
+```{r marcas}
+paises <- paises[order(paises$LocID, paises$Time), ]
+
+paises$salto_LEx   <- ave(paises$LEx, paises$LocID, FUN = function(x) c(NA, diff(x)))
+paises$extremo_LEx <- !is.na(paises$salto_LEx) & abs(paises$salto_LEx) > UMBRAL_SALTO_LEX
+
+pob2023 <- paises$TPopulation1July[paises$Time == 2023]
+names(pob2023) <- paises$LocID[paises$Time == 2023]
+
+paises$territorio_pequeno <- unname(pob2023[as.character(paises$LocID)] < UMBRAL_PEQUENO)
+```
+
+## 5. Validaciones (el script se detiene si algo falla)
+
+```{r validaciones}
+stopifnot(
+  length(unique(paises$LocID))    == 237,
+  length(unique(agregados$LocID)) == 317,
+  length(unique(mundo$LocID))     == 1,
+  nrow(datos) == 555 * 151,
+  all(table(datos$LocID) == 151),
+  !anyDuplicated(datos[, c("LocID", "Time")]),
+  nrow(paises) + nrow(agregados) + nrow(mundo) == nrow(datos)
+)
+```
+
+### 5a. Suma de países = mundo, en todos los años
+
+```{r val-mundo}
+suma_paises <- tapply(paises$TPopulation1July, paises$Time, sum)
+pob_mundo   <- setNames(mundo$TPopulation1July, mundo$Time)
+dif_mundo   <- max(abs(suma_paises - pob_mundo[names(suma_paises)]))
+
+print(dif_mundo)                            # ~0.014 (miles)
+stopifnot(dif_mundo < 0.1)
+```
+
+### 5b. Identidades contables
+
+Diferencias máximas; deben ser \~0 salvo redondeo.
+
+```{r val-identidades}
+dif_max <- function(a, b) {
+  stopifnot(length(a) == length(b), length(a) > 0, all(is.finite(a)), all(is.finite(b)))
+  max(abs(a - b))
+}
+
+chequeos <- c(
+  hombres_mas_mujeres       = dif_max(paises$TPopulationMale1July + paises$TPopulationFemale1July,
+                                      paises$TPopulation1July),
+  nacimientos_menos_muertes = dif_max(paises$Births - paises$Deaths, paises$NatChange),
+  muertes_por_sexo          = dif_max(paises$DeathsMale + paises$DeathsFemale, paises$Deaths)
+)
+print(chequeos)
+stopifnot(chequeos < 0.002)
+
+# PopChange = población 1 enero (año siguiente) - población 1 enero
+sig <- ave(paises$TPopulation1Jan, paises$LocID, FUN = function(x) c(x[-1], NA))
+ultimo <- paises$Time == 2100
+sig[ultimo] <- cierre$TPopulation1Jan[match(paises$LocID[ultimo], cierre$LocID)]
+error_enero <- dif_max(paises$PopChange, sig - paises$TPopulation1Jan)
+print(error_enero)
+stopifnot(error_enero < 0.002)
+```
+
+### 5c. Esperanza de vida total frente a la de cada sexo
+
+La esperanza de vida se obtiene de una tabla de mortalidad. Compararla con el rango de las dos series por sexo ayuda a localizar casos para inspección. Conservamos todos los valores publicados.
+
+```{r val-lex}
+exceso <- pmax(paises$LEx - pmax(paises$LExMale, paises$LExFemale),
+               pmin(paises$LExMale, paises$LExFemale) - paises$LEx)
+
+print(sum(exceso > 1e-6))                   # 20 filas
+print(max(exceso))                          # ~0.18 años
+stopifnot(all(is.finite(exceso)))
+```
+
+### 5d. Resumen de las marcas
+
+```{r val-resumen}
+print(sum(paises$extremo_LEx))                                  # 137 país-años
+print(length(unique(paises$LocID[paises$territorio_pequeno])))  # 37 países
+print(table(is.na(paises$Subregion)))                           # todo FALSE
+```
+
+## 6. Estructura final
+
+```{r estructura}
+paises    <- paises[order(paises$LocID, paises$Time), ]
+agregados <- agregados[order(agregados$LocID, agregados$Time), ]
+mundo     <- mundo[order(mundo$LocID, mundo$Time), ]
+
+ids <- c("LocID", "ISO3_code", "ISO2_code", "Location", "LocTypeName",
+         "ParentID", "Subregion", "Region", "Time", "Etapa", "tipo")
+
+reordenar <- function(x) {
+  primeras <- intersect(ids, names(x))
+  x[, c(primeras, setdiff(names(x), primeras))]
+}
+
+paises    <- reordenar(paises)
+agregados <- reordenar(agregados)
+mundo     <- reordenar(mundo)
+
+niveles_etapa <- c("Estimación", "Proyección media")
+paises$Etapa    <- factor(paises$Etapa,    levels = niveles_etapa)
+agregados$Etapa <- factor(agregados$Etapa, levels = niveles_etapa)
+mundo$Etapa     <- factor(mundo$Etapa,     levels = niveles_etapa)
+
+paises$tipo    <- factor(paises$tipo)
+agregados$tipo <- factor(agregados$tipo)
+mundo$tipo     <- factor(mundo$tipo)
+
+print(dim(paises))      # 35787 filas
+print(dim(agregados))   # 47867 filas, 64 columnas
+print(dim(mundo))       # 151 filas, 64 columnas
+
+stopifnot(!is.unsorted(paises$LocID),
+          !anyNA(paises$Etapa), !anyNA(agregados$Etapa), !anyNA(mundo$Etapa))
+
+# nrow(paises) = 237 países x 151 años; agregados = 317 x 151; mundo = 1 x 151
+stopifnot(nrow(paises) == 35787, nrow(agregados) == 47867, nrow(mundo) == 151)
+
+esperados_no_num <- c("ISO3_code", "ISO2_code", "Location", "LocTypeName",
+                      "Subregion", "Region", "Etapa", "tipo", "Notes",
+                      "extremo_LEx", "territorio_pequeno")
+
+no_num <- names(paises)[!sapply(paises, is.numeric)]
+print(setdiff(no_num, esperados_no_num))     # debe dar character(0)
+
+na_paises <- colSums(is.na(paises))
+print(na_paises[na_paises > 0])
+#   Notes (26274), DoublingTime (15938), salto_LEx (237: el primer año de cada país)
+```
+
+## 7. Regiones, motor de crecimiento y guardado
+
+### 7a. Región sin faltantes y jerarquía coherente
+
+```{r regiones}
+stopifnot(!anyNA(paises$Region), !anyNA(paises$Subregion),
+          !anyNA(paises$territorio_pequeno), all(paises$LocTypeName == "Country/Area"))
+
+jerarquia <- unique(as.data.frame(paises[, c("Region", "Subregion")]))
+print(jerarquia[order(jerarquia$Region, jerarquia$Subregion), ])
+
+print(table(paises$Region[paises$Time == 2023]))
+```
+
+### 7b. Suma de países por región vs. agregado publicado (2023)
+
+```{r comp-regiones}
+p23r <- paises[paises$Time == 2023, ]
+comp <- aggregate(TPopulation1July ~ Region, data = p23r, FUN = sum)
+names(comp)[2] <- "suma_paises"
+
+pub <- agregados[agregados$Time == 2023 & agregados$LocTypeName == "Geographic region",
+                 c("Location", "TPopulation1July")]
+stopifnot(!anyDuplicated(pub$Location), nrow(comp) == 6)
+comp$publicado <- pub$TPopulation1July[match(comp$Region, pub$Location)]
+comp$dif <- comp$suma_paises - comp$publicado
+
+print(comp)
+stopifnot(all(is.finite(comp$dif)), all(abs(comp$dif) < 0.1))
+```
+
+### 7c. Residuo entre cambio publicado y componentes
+
+```{r identidad-popchange}
+residuo <- round(1000 * (paises$PopChange - paises$NatChange - paises$NetMigrations))
+stopifnot(all(is.finite(residuo)))
+balance <- data.frame(paises[, c("ISO3_code", "Location", "Time", "Etapa",
+                                  "PopChange", "NatChange", "NetMigrations")],
+                      residuo_personas = residuo)
+balance <- balance[order(-abs(balance$residuo_personas)), ]
+print(head(balance[, c("Location", "Time", "residuo_personas")], 6), row.names = FALSE)
+```
+
+El cambio entre los dos stocks de enero concuerda con el cambio anual publicado. Al compararlo con el cambio natural más la migración neta, `r sum(abs(residuo) > 2)` de `r nrow(paises)` registros difieren en más de dos personas. La mayor diferencia absoluta alcanza `r max(abs(residuo))` personas. Los tres componentes se conservan tal como aparecen en la fuente. La tabla T00b permite localizar cada diferencia.
+
+### 7d. Motor del crecimiento de cada país-año
+
+```{r motor}
+motor <- rep("Saldo natural", nrow(paises))
+motor[paises$NetMigrations > paises$NatChange] <- "Migración neta"
+motor[paises$NetMigrations == paises$NatChange] <- "Aportes iguales"
+motor[pmax(paises$NetMigrations, paises$NatChange) <= 0] <- "Diferencia de balance"
+motor[paises$PopChange < 0] <- "Decrece"
+motor[paises$PopChange == 0] <- "Estable"
+paises$motor <- factor(motor, levels = c("Saldo natural", "Migración neta",
+                                          "Aportes iguales", "Diferencia de balance",
+                                          "Estable", "Decrece"))
+
+print(table(paises$motor[paises$Time == 2023]))
+```
+
+### 7e. Guardar tablas limpias para todo el equipo
+
+```{r guardar-limpios}
+dir.create("datos_limpios", showWarnings = FALSE)
+
+saveRDS(paises,    "datos_limpios/paises.rds")
+saveRDS(agregados, "datos_limpios/agregados.rds")
+saveRDS(mundo,     "datos_limpios/mundo.rds")
+
+write.csv(paises, "datos_limpios/paises.csv", row.names = FALSE, fileEncoding = "UTF-8")
+```
+
+# Parte 2. Figuras
+
+```{r figuras-setup}
+library(ggplot2)
+library(cluster)
+dir.create("figuras", showWarnings = FALSE)
+
+paises    <- as.data.frame(paises)
+agregados <- as.data.frame(agregados)
+
+# Regiones en español
+trad <- c("Africa" = "África", "Asia" = "Asia", "Europe" = "Europa",
+          "Latin America and the Caribbean" = "América Latina y el Caribe",
+          "Northern America" = "América del Norte", "Oceania" = "Oceanía")
+
+paises$RegionES <- unname(ifelse(paises$Region %in% names(trad),
+                                 trad[paises$Region], paises$Region))
+
+# Sin territorios muy pequeños para comparar países (se declara en cada pie)
+pp <- paises[!paises$territorio_pequeno, ]
+n_peq <- length(unique(paises$LocID[paises$territorio_pequeno]))
+nota_peq <- paste0("Excluye ", n_peq, " territorios con menos de 100 mil habitantes en 2023.")
+
+# Estilo común
+tema <- theme_minimal(base_size = 12) +
+  theme(legend.position = "bottom",
+        plot.title = element_text(face = "bold"),
+        plot.title.position = "plot")
+
+fuente <- "Fuente: Naciones Unidas, WPP 2024. Estimaciones hasta 2023 y proyección media desde 2024."
+
+lineas_etapa <- scale_linetype_manual(values = c("Estimación" = "solid",
+                                                 "Proyección media" = "dashed"))
+
+proy <- list(annotate("rect", xmin = 2023.5, xmax = 2100, ymin = -Inf, ymax = Inf,
+                      fill = "grey80", alpha = 0.35),
+             geom_vline(xintercept = 2023.5, linetype = "dotted", color = "grey40"))
+
+# Guarda el PNG (300 dpi) y además dibuja la figura en el documento
+guardar <- function(g, nombre, w = 9, h = 5.5) {
+  g <- g + labs(caption = paste(strwrap(g$labels$caption, width = floor(w * 13)), collapse = "\n")) +
+    theme(plot.caption = element_text(size = 8.5, hjust = 0, colour = "grey30"),
+          plot.caption.position = "plot")
+  ggsave(file.path("figuras", paste0(nombre, ".png")), g,
+         width = w, height = h, dpi = 300, bg = "white")
+  print(g)
+  invisible(g)
+}
+```
+
+## F01. Trayectorias de edad mediana en países ejemplo
+
+Para el mundo en su conjunto, la edad mediana pasó de **`r round(mundo$MedianAgePop[mundo$Time == 1950], 1)` años** en 1950 a **`r round(mundo$MedianAgePop[mundo$Time == 2023], 1)`** en 2023. La variante media la sitúa en **`r round(mundo$MedianAgePop[mundo$Time == 2050], 1)`** en 2050. Los seis países de la figura ilustran trayectorias distintas.
+
+```{r f01}
+sel <- c("COL", "BRA", "JPN", "NGA", "IND", "KOR")
+d1 <- paises[paises$ISO3_code %in% sel, ]
+
+g1 <- ggplot(d1, aes(Time, MedianAgePop, color = Location, linetype = Etapa)) +
+  proy + geom_line(linewidth = 0.9) + lineas_etapa +
+  scale_color_brewer(palette = "Dark2", name = "País") +
+  labs(title = "Edad mediana: trayectorias de seis países, 1950–2100",
+       subtitle = "Zona sombreada: proyección media",
+       x = "Año", y = "Edad mediana (años)", linetype = "Etapa", caption = fuente) + tema
+
+guardar(g1, "F01_edad_mediana_paises")
+```
+
+## F02. Dispersión de la edad mediana entre países
+
+```{r f02}
+anios <- sort(unique(pp$Time))
+
+disp <- do.call(rbind, lapply(anios, function(a) {
+  x <- pp[pp$Time == a, ]
+  w <- x$TPopulation1July / sum(x$TPopulation1July)
+  mu <- sum(w * x$MedianAgePop)
+  rbind(data.frame(Time = a, Medida = "Entre países (cada país pesa igual)",
+                   sd = sd(x$MedianAgePop)),
+        data.frame(Time = a, Medida = "Ponderada por población",
+                   sd = sqrt(sum(w * (x$MedianAgePop - mu)^2))))
+}))
+
+disp$Etapa <- factor(ifelse(disp$Time <= 2023, "Estimación", "Proyección media"),
+                     levels = c("Estimación", "Proyección media"))
+
+g2 <- ggplot(disp, aes(Time, sd, color = Medida, linetype = Etapa)) +
+  proy + geom_line(linewidth = 0.9) + lineas_etapa +
+  scale_color_manual(values = c("#176B87", "#B2182B"), name = NULL) +
+  labs(title = "Dispersión de la edad mediana entre países",
+       subtitle = "Desviación estándar por año: ¿convergen o divergen?",
+       x = "Año", y = "Desviación estándar (años)", linetype = "Etapa",
+       caption = paste(fuente, nota_peq)) + tema
+
+guardar(g2, "F02_dispersion_edad_mediana")
+```
+
+La dispersión simple usa la desviación estándar muestral de las medianas nacionales (denominador `n − 1`). La serie ponderada usa pesos poblacionales que suman uno. Ambas miden diferencias entre medianas nacionales. Para medir la dispersión de edades entre personas haría falta la distribución por edades.
+
+## F03. Regiones: agregados publicados por la ONU
+
+```{r f03, fig.height=5.5}
+reg_pub <- agregados[agregados$LocTypeName == "Geographic region" &
+                     agregados$Location %in% names(trad), ]
+stopifnot(nrow(reg_pub) == 6 * 151, !anyDuplicated(reg_pub[, c("Location", "Time")]))
+reg_pub$RegionES <- unname(trad[reg_pub$Location])
+
+grafico_regiones <- function(var, etiqueta, titulo, nombre) {
+  g <- ggplot(reg_pub, aes(Time, .data[[var]], color = RegionES, linetype = Etapa)) +
+    proy + geom_line(linewidth = 0.9) + lineas_etapa +
+    scale_color_brewer(palette = "Dark2", name = "Región") +
+    labs(title = titulo, subtitle = "Valores regionales publicados por la ONU",
+         x = "Año", y = etiqueta, linetype = "Etapa", caption = fuente) + tema
+  guardar(g, nombre)
+}
+
+grafico_regiones("MedianAgePop", "Edad mediana (años)",
+                 "Edad mediana por región, 1950–2100", "F03a_edad_mediana_regiones")
+
+grafico_regiones("LE65", "Años adicionales de vida a los 65",
+                 "Esperanza de vida a los 65 años por región", "F03b_LE65_regiones")
+```
+
+## F04. Tempo: años que tarda cada país en pasar de 30 a 40 de edad mediana
+
+```{r f04}
+cruce <- function(x, t, umbral) { i <- which(x >= umbral); if (length(i) == 0) NA else t[i[1]] }
+
+tempo <- do.call(rbind, lapply(split(pp, pp$LocID), function(x) {
+  x <- x[order(x$Time), ]
+  data.frame(ISO3_code = x$ISO3_code[1], Location = x$Location[1],
+             RegionES = x$RegionES[1], edad1950 = x$MedianAgePop[1],
+             pob2023 = x$TPopulation1July[x$Time == 2023],
+             ano30 = cruce(x$MedianAgePop, x$Time, 30),
+             ano40 = cruce(x$MedianAgePop, x$Time, 40))
+}))
+
+tempo$anios_30_40 <- tempo$ano40 - tempo$ano30
+tempo <- tempo[!is.na(tempo$anios_30_40) & tempo$edad1950 < 30, ]
+
+etiq <- tempo[tempo$ISO3_code %in% c("COL", "BRA", "JPN", "KOR", "NGA", "IND", "CHN", "DEU"), ]
+
+g4 <- ggplot(tempo, aes(ano30, anios_30_40, color = RegionES, size = pob2023)) +
+  geom_point(alpha = 0.7) +
+  geom_text(data = etiq, aes(label = ISO3_code), check_overlap = TRUE,
+            size = 3, vjust = -1, show.legend = FALSE) +
+  scale_size_area(max_size = 10, guide = "none") +
+  scale_color_brewer(palette = "Dark2", name = "Región") +
+  labs(title = "Tempo del envejecimiento: de 30 a 40 años de edad mediana",
+       subtitle = "Tamaño del punto: población 2023",
+       x = "Año en que el país alcanza 30 años de edad mediana",
+       y = "Años que tarda en llegar a 40",
+       caption = paste0(fuente, " Solo países que parten de menos de 30 en 1950 y llegan a 40 antes de 2101 (n = ",
+                        nrow(tempo), "). ", nota_peq)) + tema
+
+guardar(g4, "F04_tempo_30_a_40")
+```
+
+La transición completa se observa o proyecta para **`r nrow(tempo)`** de los `r length(unique(pp$LocID))` países y áreas de la comparación. En `r sum(tempo$ano40 <= 2023)` casos se alcanzaron ambos umbrales a más tardar en 2023. Los tiempos de transición de los demás casos dependen de la variante media.
+
+## F05. Mapas de edad mediana 2023 y 2050
+
+Usamos las unidades cartográficas a escala 1:50 millones de Natural Earth y una única escala de color para ambos años. El cruce usa el código ISO3 de cada unidad. Para Kosovo comprobamos también el nombre en ambas fuentes y vinculamos el código cartográfico KOS con el código XKX de WPP. Los polígonos sin correspondencia aparecen en gris y la tabla T05 identifica los países y áreas de WPP sin representación con este cruce. [Cartografía de Natural Earth](https://www.naturalearthdata.com/downloads/50m-cultural-vectors/)
+
+```{r f05, fig.width=10, fig.height=9}
+mapa_base <- sf::st_as_sf(rnaturalearthdata::map_units50)
+names(mapa_base) <- tolower(names(mapa_base))
+mapa_base <- mapa_base[mapa_base$adm0_a3 != "ATA", c("iso_a3", "iso_a3_eh", "gu_a3", "name_long")]
+codigos <- unique(paises$ISO3_code)
+mapa_base$ISO3_code <- ifelse(mapa_base$iso_a3 %in% codigos, mapa_base$iso_a3,
+                              mapa_base$iso_a3_eh)
+kosovo <- mapa_base$gu_a3 == "KOS" & mapa_base$name_long == "Kosovo"
+nombre_wpp <- unique(paises$Location[paises$ISO3_code == "XKX"])
+stopifnot(sum(kosovo) == 1, length(nombre_wpp) == 1, startsWith(nombre_wpp, "Kosovo"))
+mapa_base$ISO3_code[kosovo] <- "XKX"
+mapa_anual <- function(anio) {
+  x <- paises[paises$Time == anio, ]
+  geometria <- mapa_base
+  geometria$MedianAgePop <- x$MedianAgePop[match(geometria$ISO3_code, x$ISO3_code)]
+  geometria$Periodo <- if (anio == 2023) "2023 · Estimación" else "2050 · Proyección media"
+  geometria
+}
+mp <- rbind(mapa_anual(2023), mapa_anual(2050))
+cobertura <- paises[paises$Time == 2023, c("ISO3_code", "Location")]
+cobertura$en_mapa <- cobertura$ISO3_code %in% mapa_base$ISO3_code
+stopifnot(sum(cobertura$en_mapa) >= 190)
+g5 <- ggplot(mp) +
+  geom_sf(aes(fill = MedianAgePop), color = "grey40", linewidth = 0.09) +
+  facet_wrap(~Periodo, ncol = 1) +
+  scale_fill_viridis_c(option = "C", direction = -1, name = "Edad mediana (años)",
+                       na.value = "grey80") +
+  labs(title = "Edad mediana en el mundo, 2023 y 2050",
+       caption = paste0(fuente, " Natural Earth, 1:50 millones. Cobertura: ",
+                        sum(cobertura$en_mapa), " de ", nrow(cobertura),
+                        " países y áreas. Gris: sin coincidencia.")) +
+  theme_void() + theme(legend.position = "bottom", plot.title = element_text(face = "bold"))
+guardar(g5, "F05_mapas_edad_mediana", w = 10, h = 9)
+```
+
+## F06. Fertilidad vs. edad mediana, 2023
+
+```{r f06}
+d6 <- pp[pp$Time == 2023, ]
+
+g6 <- ggplot(d6, aes(TFR, MedianAgePop, color = RegionES, size = TPopulation1July)) +
+  geom_point(alpha = 0.7) +
+  geom_text(data = d6[d6$ISO3_code %in% c("COL", "BRA", "JPN", "KOR", "NGA", "IND", "CHN", "NER", "ITA"), ],
+            aes(label = ISO3_code), size = 3, vjust = -1.2, show.legend = FALSE,
+            check_overlap = TRUE) +
+  scale_y_continuous(expand = expansion(mult = c(0.05, 0.12))) +
+  scale_size_area(max_size = 12, guide = "none") +
+  scale_color_brewer(palette = "Dark2", name = "Región") +
+  labs(title = "Fertilidad y edad mediana por país, 2023",
+       subtitle = "Tamaño del punto: población",
+       x = "Tasa global de fertilidad (hijos por mujer)", y = "Edad mediana (años)",
+       caption = paste(fuente, nota_peq)) + tema
+
+guardar(g6, "F06_fertilidad_vs_edad_mediana")
+```
+
+Entre los `r nrow(d6)` países y áreas de esta comparación, la correlación por rangos de Spearman fue **`r round(cor(d6$TFR, d6$MedianAgePop, method = "spearman"), 2)`** en 2023. Cada país aporta una observación al cálculo, independientemente del tamaño del punto.
+
+## F07. Motor del crecimiento por región
+
+```{r f07}
+colores_motor <- c("Saldo natural" = "#2A9D8F", "Migración neta" = "#E9C46A",
+                   "Decrece" = "#D06848", "Estable" = "#778895",
+                   "Aportes iguales" = "#B991C0", "Diferencia de balance" = "#455066")
+
+d7 <- pp[pp$Time %in% c(2023, 2050), ]
+d7$Año <- factor(d7$Time, levels = c(2023, 2050),
+                 labels = c("2023 (estimación)", "2050 (proyección media)"))
+
+g7 <- ggplot(d7, aes(RegionES, fill = motor)) +
+  geom_bar() + coord_flip() + facet_wrap(~Año) +
+  scale_fill_manual(values = colores_motor, name = NULL) +
+  labs(title = "¿Qué impulsa el cambio de población? Países por motor y región",
+       subtitle = "En países que crecen se identifica el mayor aporte entre saldo natural y migración neta",
+       x = NULL, y = "Número de países", caption = paste(fuente, nota_peq)) + tema
+
+guardar(g7, "F07_motor_crecimiento_regiones")
+```
+
+## F08. Cambio natural vs. migración neta, 2023
+
+```{r f08}
+d8 <- pp[pp$Time == 2023, ]
+etiq8 <- d8[d8$ISO3_code %in% c("USA", "CHN", "IND", "NGA", "JPN", "BRA", "COL", "VEN", "DEU", "KOR", "SYR"), ]
+
+g8 <- ggplot(d8, aes(NatChangeRT, CNMR, color = motor)) +
+  geom_hline(yintercept = 0, color = "grey70") + geom_vline(xintercept = 0, color = "grey70") +
+  geom_abline(slope = -1, intercept = 0, linetype = "dashed", color = "grey40") +
+  geom_point(alpha = 0.75, size = 2) +
+  geom_text(data = etiq8, aes(label = ISO3_code), size = 3, vjust = -1,
+            show.legend = FALSE, check_overlap = TRUE) +
+  scale_color_manual(values = colores_motor, name = NULL) +
+  labs(title = "Cambio natural y migración neta por país, 2023",
+       subtitle = "Bajo la diagonal, la suma de las dos tasas es negativa",
+       x = "Cambio natural (por 1.000 habitantes)", y = "Migración neta (por 1.000 habitantes)",
+       caption = paste(fuente, nota_peq)) + tema
+
+guardar(g8, "F08_cambio_natural_vs_migracion")
+```
+
+## F09 y F10. Grupos de países por trayectoria de edad mediana
+
+### Clustering jerárquico (Ward)
+
+La distancia euclidiana compara los niveles de edad mediana en 16 cortes decenales. Incluye ocho cortes proyectados (2030–2100), de modo que la pertenencia a cada grupo depende en parte del escenario. Los números de grupo siguen el orden creciente de edad mediana promedio en 2020.
+
+```{r clustering}
+anos_traj <- seq(1950, 2100, by = 10)
+base_traj <- pp[pp$Time %in% anos_traj, c("ISO3_code", "Location", "Time", "MedianAgePop")]
+
+ancho <- reshape(base_traj, idvar = c("ISO3_code", "Location"),
+                 timevar = "Time", direction = "wide")
+
+m <- as.matrix(ancho[, grep("^MedianAgePop\\.", names(ancho))])
+rownames(m) <- ancho$ISO3_code
+
+dist_m <- dist(m)                       # misma unidad (años): sin estandarizar
+hc <- hclust(dist_m, method = "ward.D2")
+
+sil <- sapply(3:6, function(k) mean(silhouette(cutree(hc, k), dist_m)[, "sil_width"]))
+names(sil) <- 3:6
+print(sil)                              # silueta media por número de grupos
+
+K <- (3:6)[which.max(sil)]
+K
+
+ancho$grupo <- cutree(hc, K)
+media20 <- tapply(ancho[["MedianAgePop.2020"]], ancho$grupo, mean)
+ancho$grupo <- factor(ancho$grupo, levels = names(sort(media20)),
+                      labels = paste("Grupo", seq_len(K)))
+
+write.csv(ancho[, c("ISO3_code", "Location", "grupo")],
+          file.path("figuras", "grupos_clustering.csv"), row.names = FALSE)
+
+pp$grupo <- ancho$grupo[match(pp$ISO3_code, ancho$ISO3_code)]
+```
+
+### F09. Trayectorias por grupo
+
+```{r f09}
+d9 <- pp[!is.na(pp$grupo), ]
+medias <- aggregate(MedianAgePop ~ grupo + Time, data = d9, FUN = mean)
+
+g9 <- ggplot() + proy +
+  geom_line(data = d9, aes(Time, MedianAgePop, group = ISO3_code, color = grupo),
+            alpha = 0.2, linewidth = 0.3) +
+  geom_line(data = medias, aes(Time, MedianAgePop, color = grupo), linewidth = 1.4) +
+  scale_color_brewer(palette = "Set1", name = NULL) +
+  labs(title = paste0("Grupos de países según la trayectoria de su edad mediana (k = ", K, ")"),
+       subtitle = "Líneas finas: países; líneas gruesas: promedio del grupo",
+       x = "Año", y = "Edad mediana (años)",
+       caption = paste(fuente, "Agrupación jerárquica (Ward) sobre la edad mediana cada 10 años.", nota_peq)) +
+  tema
+
+guardar(g9, "F09_grupos_trayectorias")
+```
+
+### F10. Perfil de cada grupo en 2023
+
+```{r f10, fig.width=10, fig.height=5}
+vars <- c("MedianAgePop", "TFR", "LE65", "LEx", "CNMR", "PopGrowthRate")
+etq <- c("Edad mediana\n(años)", "Fertilidad\n(hijos/mujer)", "Vida a los 65\n(años adicionales)",
+         "Vida al nacer\n(años)", "Migración neta\n(por mil)", "Crecimiento\n(% anual)")
+
+p23 <- pp[pp$Time == 2023 & !is.na(pp$grupo), c("grupo", vars)]
+perfil <- aggregate(. ~ grupo, data = p23, FUN = mean)
+z <- scale(perfil[, vars])
+
+largo <- data.frame(grupo = rep(perfil$grupo, times = length(vars)),
+                    variable = factor(rep(vars, each = nrow(perfil)), levels = vars, labels = etq),
+                    z = as.vector(z),
+                    valor = as.vector(as.matrix(perfil[, vars])))
+
+g10 <- ggplot(largo, aes(variable, grupo, fill = z)) +
+  geom_tile(color = "white") +
+  geom_text(aes(label = round(valor, 1), colour = abs(z) > 0.8), size = 3.5) +
+  scale_colour_manual(values = c("TRUE" = "white", "FALSE" = "black"), guide = "none") +
+  scale_fill_gradient2(low = "#2166AC", mid = "white", high = "#B2182B", name = "Posición\nrelativa") +
+  labs(title = "Perfil de cada grupo en 2023",
+       subtitle = "Número: promedio del grupo; color: posición respecto a los demás grupos",
+       x = NULL, y = NULL, caption = paste(fuente, nota_peq)) +
+  tema
+
+guardar(g10, "F10_perfil_grupos", w = 10, h = 5)
+```
+
+# Parte 3. Tablas y empaquetado
+
+```{r tablas}
+dir.create("tablas", showWarnings = FALSE)
+
+# Cambios de edad mediana por país
+ed <- paises[paises$Time %in% c(1950, 2023, 2050),
+             c("ISO3_code", "Location", "RegionES", "Time", "MedianAgePop")]
+
+cambios <- reshape(ed, idvar = c("ISO3_code", "Location", "RegionES"),
+                   timevar = "Time", direction = "wide")
+
+cambios$cambio_1950_2023 <- cambios$MedianAgePop.2023 - cambios$MedianAgePop.1950
+cambios$cambio_2023_2050 <- cambios$MedianAgePop.2050 - cambios$MedianAgePop.2023
+
+write.csv(comp,    "tablas/T00_validacion_regiones.csv", row.names = FALSE)
+write.csv(balance, "tablas/T00b_balance_poblacional.csv", row.names = FALSE, fileEncoding = "UTF-8")
+write.csv(cambios, "tablas/T01_cambios_edad_mediana.csv", row.names = FALSE)
+write.csv(disp,    "tablas/T02_dispersion_edad_mediana.csv", row.names = FALSE)
+write.csv(tempo,   "tablas/T04_tempo_30_a_40.csv", row.names = FALSE)
+write.csv(cobertura, "tablas/T05_cobertura_mapa.csv", row.names = FALSE, fileEncoding = "UTF-8")
+write.csv(largo,   "tablas/T10_perfil_grupos.csv", row.names = FALSE)
+
+print(list.files("figuras"))
+print(list.files("tablas"))
+
+```
+
+# Resumen de cifras clave
+
+Imprime las cifras clave de cada figura para poder interpretarlas. Usa los objetos creados arriba (`paises`, `pp`, `d1`, `disp`, `reg_pub`, `tempo`, `etiq`, `ancho`, `sil`, `K`, `perfil` y `comp`) y guarda todo en `tablas/resumen_cifras.txt`.
+
+```{r resumen-cifras}
+salida <- capture.output({
+
+  cat("=== VALIDACIÓN: suma de países vs agregado publicado por región (2023, miles) ===\n")
+  print(comp, row.names = FALSE)
+
+  # ---- F01 ----
+  cat("\n=== F01. Edad mediana en seis países ===\n")
+  f1 <- d1[d1$Time %in% c(1950, 2023, 2050, 2100), c("Location", "Time", "MedianAgePop")]
+  print(reshape(f1, idvar = "Location", timevar = "Time", direction = "wide"), row.names = FALSE)
+
+  # ---- F02 ----
+  cat("\n=== F02. Dispersión de la edad mediana entre países (desviación estándar, años) ===\n")
+  f2 <- disp[disp$Time %in% c(1950, 1980, 2000, 2023, 2050, 2075, 2100), c("Time", "Medida", "sd")]
+  f2$sd <- round(f2$sd, 2)
+  print(reshape(f2, idvar = "Time", timevar = "Medida", direction = "wide"), row.names = FALSE)
+
+  for (med in unique(disp$Medida)) {
+    x <- disp[disp$Medida == med, ]
+    cat(med, ": máximo en ", x$Time[which.max(x$sd)], " (", round(max(x$sd), 2),
+        "); mínimo en ", x$Time[which.min(x$sd)], " (", round(min(x$sd), 2), ")\n", sep = "")
+  }
+
+  # ---- F03 ----
+  cat("\n=== F03. Regiones (agregados publicados) ===\n")
+  for (v in c("MedianAgePop", "LE65")) {
+    x <- reg_pub[reg_pub$Time %in% c(1950, 2023, 2050, 2100), c("RegionES", "Time", v)]
+    x[[v]] <- round(x[[v]], 1)
+    cat("\n", v, "\n", sep = "")
+    print(reshape(x, idvar = "RegionES", timevar = "Time", direction = "wide"), row.names = FALSE)
+  }
+
+  # ---- F04 ----
+  cat("\n=== F04. Años para pasar de 30 a 40 de edad mediana ===\n")
+  print(summary(tempo$anios_30_40))
+  cat("Spearman (año en que llega a 30 vs. años que tarda hasta 40):",
+      round(cor(tempo$ano30, tempo$anios_30_40, method = "spearman"), 2), "\n")
+
+  o4 <- tempo[order(tempo$anios_30_40), c("Location", "RegionES", "ano30", "ano40", "anios_30_40")]
+  cat("\nMás rápidos:\n");  print(head(o4, 8), row.names = FALSE)
+  cat("\nMás lentos:\n");   print(tail(o4, 8), row.names = FALSE)
+  cat("\nPaíses de la figura:\n"); print(o4[o4$Location %in% etiq$Location, ], row.names = FALSE)
+
+  # ---- F05 ----
+  cat("\n=== F05. Edad mediana: países más jóvenes y más envejecidos ===\n")
+  for (a in c(2023, 2050)) {
+    x <- paises[paises$Time == a & paises$ISO3_code %in% cobertura$ISO3_code[cobertura$en_mapa],
+                c("Location", "RegionES", "MedianAgePop")]
+    x <- x[order(x$MedianAgePop), ]
+    cat("\nAño ", a, " | mediana entre países: ", round(median(x$MedianAgePop), 1), "\n", sep = "")
+    cat("Más jóvenes:\n");      print(head(x, 6), row.names = FALSE)
+    cat("Más envejecidos:\n");  print(tail(x, 6), row.names = FALSE)
+  }
+
+  # ---- F06 ----
+  cat("\n=== F06. Fertilidad y edad mediana, 2023 ===\n")
+  d6b <- pp[pp$Time == 2023, ]
+  cat("Spearman TFR vs. edad mediana:", round(cor(d6b$TFR, d6b$MedianAgePop, method = "spearman"), 2), "\n")
+  a6 <- aggregate(cbind(TFR, MedianAgePop) ~ RegionES, data = d6b, FUN = mean)
+  a6[-1] <- round(a6[-1], 2)
+  print(a6, row.names = FALSE)
+
+  # ---- F07 ----
+  cat("\n=== F07. Motor del crecimiento ===\n")
+  for (a in c(2023, 2050)) {
+    x <- pp[pp$Time == a, ]
+    cat("\nAño ", a, "\n", sep = "")
+    print(table(x$RegionES, x$motor))
+    print(table(x$motor))
+  }
+
+  x23 <- pp[pp$Time == 2023, ]
+  a7 <- aggregate(MedianAgePop ~ motor, data = x23, FUN = mean)
+  a7$MedianAgePop <- round(a7$MedianAgePop, 1)
+  cat("\nEdad mediana promedio por motor (2023):\n"); print(a7, row.names = FALSE)
+
+  cat("\nPaíses que crecen por migración (2023):\n")
+  print(x23[x23$motor == "Migración neta", c("Location", "NatChange", "NetMigrations", "MedianAgePop")], row.names = FALSE)
+
+  cat("\nPaíses que decrecen (2023):\n")
+  print(x23[x23$motor == "Decrece", c("Location", "NatChange", "NetMigrations", "MedianAgePop")], row.names = FALSE)
+
+  # ---- F08 ----
+  cat("\n=== F08. Cambio natural vs. migración neta, 2023 ===\n")
+  cat("Spearman NatChangeRT vs. CNMR:", round(cor(x23$NatChangeRT, x23$CNMR, method = "spearman"), 2), "\n")
+  o8 <- x23[order(-x23$CNMR), c("Location", "CNMR", "NatChangeRT", "PopGrowthRate", "motor")]
+  cat("\nMayor migración neta positiva:\n"); print(head(o8, 8), row.names = FALSE)
+  cat("\nMayor migración neta negativa:\n"); print(tail(o8, 8), row.names = FALSE)
+  cat("\nPaíses con cambio natural negativo:", sum(x23$NatChangeRT < 0), "de", nrow(x23), "\n")
+
+  # ---- F09 ----
+  cat("\n=== F09. Grupos por trayectoria ===\n")
+  cat("Silueta media por número de grupos:\n"); print(round(sil, 3))
+  cat("K elegido:", K, "\n")
+  print(table(ancho$grupo))
+
+  a9 <- aggregate(cbind(MedianAgePop.1950, MedianAgePop.2020, MedianAgePop.2050, MedianAgePop.2100) ~ grupo,
+                  data = ancho, FUN = mean)
+  a9[-1] <- round(a9[-1], 1)
+  cat("\nEdad mediana promedio por grupo:\n"); print(a9, row.names = FALSE)
+
+  cat("\nAlgunos países de cada grupo:\n")
+  for (g in levels(ancho$grupo)) {
+    cat(g, ": ", paste(head(ancho$Location[ancho$grupo == g], 12), collapse = ", "), "\n", sep = "")
+  }
+
+  # ---- F10 ----
+  cat("\n=== F10. Perfil de cada grupo, 2023 (promedios) ===\n")
+  perfil2 <- perfil
+  perfil2[-1] <- round(perfil2[-1], 2)
+  print(perfil2, row.names = FALSE)
+})
+
+writeLines(salida, "tablas/resumen_cifras.txt")
+archivos <- c(list.files("figuras", pattern = "^(F[0-9]+.*[.]png|grupos_clustering[.]csv)$", full.names = TRUE),
+              list.files("tablas", pattern = "^(T[0-9]+.*[.]csv|resumen_cifras[.]txt)$", full.names = TRUE))
+zip::zip("DataQuest_resultados.zip", archivos, mode = "mirror")
+stopifnot(setequal(zip::zip_list("DataQuest_resultados.zip")$filename, archivos))
+cat(salida, sep = "\n")
+```
+
+```{r fin, echo=FALSE, results='asis'}
+cat("\n[Descargar figuras y tablas (ZIP)](DataQuest_resultados.zip)\n")
+```

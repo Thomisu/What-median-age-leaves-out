@@ -1,0 +1,1074 @@
+---
+title: "DataQuest 2026 · The Orphans"
+subtitle: "Defensa de las tesis: P1, P2, P3, P4, P5, P6 y P8"
+date: "`r format(Sys.Date(), '%d/%m/%Y')`"
+output:
+  html_document:
+    mathjax: null
+    toc: true
+    toc_float: true
+    toc_depth: 3
+    code_folding: hide
+    theme: flatly
+    df_print: kable
+---
+
+```{r setup, include=FALSE}
+if (.Platform$OS.type == "windows" && !l10n_info()[["UTF-8"]]) {
+  Sys.setlocale("LC_CTYPE", ".UTF-8")
+}
+knitr::opts_chunk$set(
+  echo = TRUE, message = FALSE, error = FALSE,
+  fig.width = 9, fig.height = 5.5, fig.align = "center", dpi = 120
+)
+```
+
+# Cómo leer los resultados
+
+¿Qué revela la edad mediana sobre las diferencias demográficas entre países? P1 examina cómo cambia la dispersión desde 1950. P2–P4 miden la sensibilidad a los escenarios futuros de fecundidad y migración, junto con los intervalos de predicción publicados. P5, P6 y P8 contrastan la mediana con índices, trayectorias y perfiles nacionales. La [síntesis de resultados](#resultados-tesis) reúne las cifras de cada pregunta.
+
+El alcance establecido en el cuaderno comprende P1–P6 y P8. P7 (los tres factores juntos) queda fuera de ese alcance.
+
+## Antes de correr
+
+1. **Ejecuta primero** `DataQuest2026_The_Orphans.Rmd`: este documento lee `datos_limpios/paises.rds`, que crea ese archivo.
+2. Para P2–P4 se incluye `insumos_tesis/variantes_2050_2100.csv`, un extracto de dos años, siete variantes y 237 países o áreas del archivo oficial. Para regenerarlo con Python 3.11 o superior, ejecuta `python insumos_tesis/extraer_variantes.py`. El script comprueba la huella SHA-256 del original. [Descarga de Naciones Unidas](https://population.un.org/wpp/assets/Excel%20Files/1_Indicator%20(Standard)/CSV_FILES/WPP2024_Demographic_Indicators_OtherVariants.csv.gz).
+3. Paquetes de R: `rmarkdown`, `knitr`, `readr`, `ggplot2` y `cluster`. Datos de Naciones Unidas, Departamento de Asuntos Económicos y Sociales, División de Población, *World Population Prospects 2024, Online Edition*. [Metodología](https://population.un.org/wpp/assets/Files/WPP2024_Methodology.pdf) · [Licencia CC BY 3.0 IGO](https://creativecommons.org/licenses/by/3.0/igo/).
+
+**Salidas:** carpetas `figuras_tesis/` y `tablas_tesis/`.
+
+```{r librerias}
+library(readr)
+library(ggplot2)
+library(cluster)
+
+# ---- Parámetros ----
+ANIOS_CORTE         <- c(2050, 2100)   # años de comparación para P2, P3 y P4
+K_FIJO              <- NULL            # P6: pon un número (p. ej. 4) para fijar los grupos; NULL = elegir por silueta
+
+dir.create("figuras_tesis", showWarnings = FALSE)
+dir.create("tablas_tesis",  showWarnings = FALSE)
+
+veredictos <- c()
+agregar_veredicto <- function(clave, texto) {
+  veredictos <<- c(veredictos, setNames(texto, clave))
+}
+```
+
+## Datos base (países depurados)
+
+```{r datos-base}
+if (!file.exists("datos_limpios/paises.rds")) {
+  stop("Falta datos_limpios/paises.rds. Ejecuta primero DataQuest2026_The_Orphans.Rmd")
+}
+
+paises <- as.data.frame(readRDS("datos_limpios/paises.rds"))
+paises <- paises[order(paises$LocID, paises$Time), ]
+
+trad <- c("Africa" = "África", "Asia" = "Asia", "Europe" = "Europa",
+          "Latin America and the Caribbean" = "América Latina y el Caribe",
+          "Northern America" = "América del Norte", "Oceania" = "Oceanía")
+
+paises$RegionES <- unname(trad[as.character(paises$Region)])
+
+# Sin territorios muy pequeños para comparar países (< 100 mil habitantes en 2023)
+pp <- paises[!paises$territorio_pequeno, ]
+n_peq <- length(unique(paises$LocID[paises$territorio_pequeno]))
+nota_peq <- paste0("Excluye ", n_peq, " territorios con menos de 100 mil habitantes en 2023.")
+
+meta <- unique(pp[, c("LocID", "ISO3_code", "Location", "RegionES")])
+meta <- meta[order(meta$LocID), ]
+stopifnot(!anyNA(meta), !anyDuplicated(meta$LocID), !anyDuplicated(pp[c("LocID", "Time")]),
+          nrow(pp) == nrow(meta) * length(1950:2100), setequal(pp$Time, 1950:2100))
+
+dim(pp)
+length(unique(pp$LocID))
+```
+
+## Estilo y funciones de figuras
+
+```{r estilo}
+tema <- theme_minimal(base_size = 12) +
+  theme(legend.position = "bottom",
+        plot.title = element_text(face = "bold"),
+        plot.title.position = "plot")
+
+fuente <- "Fuente: Naciones Unidas, WPP 2024."
+
+proy <- list(annotate("rect", xmin = 2023.5, xmax = 2100, ymin = -Inf, ymax = Inf,
+                      fill = "grey80", alpha = 0.35),
+             geom_vline(xintercept = 2023.5, linetype = "dotted", color = "grey40"))
+
+guardar <- function(g, nombre, w = 9, h = 5.5) {
+  ggsave(file.path("figuras_tesis", paste0(nombre, ".png")), g,
+         width = w, height = h, dpi = 300, bg = "white")
+  print(g)
+  invisible(g)
+}
+
+redondear <- function(x, d = 2) {
+  num <- sapply(x, is.numeric)
+  x[num] <- round(x[num], d)
+  x
+}
+```
+
+## Variantes de la ONU (High, Low, Zero migration)
+
+```{r variantes}
+extra <- as.data.frame(read_csv("insumos_tesis/variantes_2050_2100.csv",
+                                show_col_types = FALSE))
+extra <- extra[extra$LocID %in% meta$LocID, ]
+escenarios <- c("High", "Low", "Zero migration")
+bandas <- c("Lower 95 PI", "Lower 80 PI", "Upper 80 PI", "Upper 95 PI")
+stopifnot(!anyDuplicated(extra[c("LocID", "Time", "Variant")]),
+          setequal(extra$Variant, c(escenarios, bandas)),
+          setequal(extra$Time, ANIOS_CORTE),
+          nrow(extra) == nrow(meta) * length(ANIOS_CORTE) * 7)
+vv <- extra[extra$Variant %in% escenarios, ]
+vv$Variante <- ifelse(vv$Variant == "Zero migration", "Zero", vv$Variant)
+vv$Pob <- vv$TPopulation1July
+mm <- pp[pp$Time %in% ANIOS_CORTE, ]
+mm$Variante <- "Medium"
+mm$Pob <- mm$TPopulation1July
+cols <- c("LocID", "Time", "Variante", "MedianAgePop", "Pob")
+base_v <- rbind(mm[cols], vv[cols])
+stopifnot(all(is.finite(base_v$MedianAgePop)), all(base_v$Pob > 0))
+
+# Valor de una variable, en un año y variante dados, alineado con 'meta'
+tomar <- function(var, anio, variante) {
+  x <- base_v[base_v$Time == anio & base_v$Variante == variante, ]
+  x[[var]][match(meta$LocID, x$LocID)]
+}
+```
+
+---
+
+# P1. Divergencia: ¿el mundo converge o diverge?
+
+**Tesis.** Se responde con números, y no con impresiones, si los países se parecen más o menos entre sí en edad mediana, separando el tramo **histórico** (1950–2023) del **proyectado** (2023–2100), y mostrando el resultado **con y sin ponderar por población**. Se usan dos criterios:
+
+- **Convergencia sigma:** si la dispersión (desviación estándar) de la edad mediana entre países baja con el tiempo.
+- **Convergencia beta:** si los países más jóvenes envejecen más rápido (pendiente negativa al regresar el ritmo de cambio contra el nivel inicial).
+
+## P1a. Convergencia sigma
+
+```{r p1-sigma}
+anios <- sort(unique(pp$Time))
+
+sigma <- do.call(rbind, lapply(anios, function(a) {
+  x <- pp[pp$Time == a, ]
+  w <- x$TPopulation1July / sum(x$TPopulation1July)
+  mu_w <- sum(w * x$MedianAgePop)
+  sd_w <- sqrt(sum(w * (x$MedianAgePop - mu_w)^2))
+  data.frame(Time = a,
+             sd_simple = sqrt(mean((x$MedianAgePop - mean(x$MedianAgePop))^2)),
+             sd_pond   = sd_w)
+}))
+
+tramos <- list("Histórico (1950–2023)" = c(1950, 2023),
+               "Proyectado (2023–2100)" = c(2023, 2100))
+
+sigma_tab <- do.call(rbind, lapply(names(tramos), function(n) {
+  s <- sigma[sigma$Time >= tramos[[n]][1] & sigma$Time <= tramos[[n]][2], ]
+  do.call(rbind, lapply(c("sd_simple", "sd_pond"), function(col) {
+    ini <- s[[col]][1]
+    fin <- s[[col]][nrow(s)]
+    data.frame(tramo = n,
+               medida = ifelse(col == "sd_simple", "Sin ponderar", "Ponderada por población"),
+               sd_inicio = ini, sd_fin = fin, cambio = fin - ini,
+               pendiente_por_decada = unname(coef(lm(s[[col]] ~ s$Time))[2]) * 10,
+               anio_del_maximo = s$Time[which.max(s[[col]])],
+               dictamen = ifelse(fin < ini, "CONVERGE", "DIVERGE"))
+  }))
+}))
+rownames(sigma_tab) <- NULL
+
+redondear(sigma_tab)
+```
+
+```{r p1-sigma-fig}
+sg <- rbind(data.frame(Time = sigma$Time, Medida = "Sin ponderar", sd = sigma$sd_simple),
+            data.frame(Time = sigma$Time, Medida = "Ponderada por población", sd = sigma$sd_pond))
+
+g_p1a <- ggplot(sg, aes(Time, sd, color = Medida)) +
+  proy + geom_line(linewidth = 1) +
+  scale_color_manual(values = c("#B2182B", "#176B87"), name = NULL) +
+  labs(title = "P1 · Convergencia sigma de la edad mediana",
+       subtitle = "Desviación estándar entre países; zona sombreada: proyección media",
+       x = "Año", y = "Desviación estándar (años)",
+       caption = paste(fuente, nota_peq)) + tema
+
+guardar(g_p1a, "P1a_convergencia_sigma")
+```
+
+La desviación se calcula sobre el conjunto de países incluidos, con divisor poblacional en ambas versiones. Ponderar asigna a cada habitante la mediana de su país. La medida describe la dispersión entre medianas nacionales.
+
+## P1b. Convergencia beta
+
+La regresión usa la población inicial de cada país como peso cuando corresponde. Los IC y valores p son condicionales al modelo lineal y a la independencia entre países. En los tramos proyectados describen el ajuste al escenario; la incertidumbre futura de WPP se estudia en P3.
+
+```{r p1-beta}
+datos_beta <- function(t0, t1) {
+  a <- pp[pp$Time == t0, c("LocID", "MedianAgePop", "TPopulation1July")]
+  b <- pp[pp$Time == t1, c("LocID", "MedianAgePop")]
+  d <- merge(a, b, by = "LocID", suffixes = c("_0", "_1"))
+  d$ritmo <- (d$MedianAgePop_1 - d$MedianAgePop_0) / (t1 - t0)
+  d
+}
+
+beta <- function(t0, t1, ponderar) {
+  d <- datos_beta(t0, t1)
+  if (ponderar) {
+    m <- lm(ritmo ~ MedianAgePop_0, data = d, weights = TPopulation1July)
+  } else {
+    m <- lm(ritmo ~ MedianAgePop_0, data = d)
+  }
+  coefs <- summary(m)$coefficients
+  ci <- confint(m)["MedianAgePop_0", ]
+  data.frame(tramo = paste(t0, t1, sep = "–"),
+             ponderado = ifelse(ponderar, "Sí", "No"),
+             pendiente = coefs["MedianAgePop_0", 1],
+             ic95_inf = unname(ci[1]), ic95_sup = unname(ci[2]),
+             p_valor = coefs["MedianAgePop_0", 4],
+             R2 = summary(m)$r.squared, n = nrow(d),
+             dictamen = ifelse(ci[2] < 0, "CONVERGENCIA beta",
+                        ifelse(ci[1] > 0, "DIVERGENCIA beta", "sin evidencia")))
+}
+
+beta_tab <- do.call(rbind, lapply(list(c(1950, 2023), c(2023, 2100), c(1950, 2100)),
+                                  function(t) rbind(beta(t[1], t[2], FALSE),
+                                                    beta(t[1], t[2], TRUE))))
+rownames(beta_tab) <- NULL
+write.csv(sigma_tab, "tablas_tesis/P1_sigma.csv", row.names = FALSE)
+write.csv(beta_tab, "tablas_tesis/P1_beta.csv", row.names = FALSE)
+
+redondear(beta_tab, 4)
+```
+
+```{r p1-beta-fig, fig.height=5}
+db <- rbind(cbind(datos_beta(1950, 2023), tramo = "Histórico 1950–2023"),
+            cbind(datos_beta(2023, 2100), tramo = "Proyectado 2023–2100"))
+
+g_p1b <- ggplot(db, aes(MedianAgePop_0, ritmo)) +
+  geom_hline(yintercept = 0, color = "grey70") +
+  geom_point(aes(size = TPopulation1July), alpha = 0.5, color = "#176B87") +
+  geom_smooth(aes(weight = TPopulation1July), method = "lm", se = FALSE,
+              color = "#B2182B", linewidth = 0.9) +
+  facet_wrap(~tramo, scales = "free") +
+  scale_size_area(max_size = 9, guide = "none") +
+  labs(title = "P1 · ¿Envejecen más rápido los países más jóvenes?",
+       subtitle = "Pendiente negativa = convergencia. Línea roja: ajuste ponderado por población",
+       x = "Edad mediana al inicio del tramo (años)",
+       y = "Ritmo de cambio (años de edad mediana por año)",
+       caption = paste(fuente, nota_peq)) + tema
+
+guardar(g_p1b, "P1b_convergencia_beta", w = 10, h = 5)
+```
+
+## P1. Veredicto
+
+```{r p1-veredicto}
+v <- function(tr, med) sigma_tab$dictamen[sigma_tab$tramo == tr & sigma_tab$medida == med]
+b <- function(tr, pond) beta_tab$dictamen[beta_tab$tramo == tr & beta_tab$ponderado == pond]
+proyectado <- sigma[sigma$Time >= 2023, ]
+
+txt_p1 <- paste0(
+  "SIGMA histórico: ", v("Histórico (1950–2023)", "Sin ponderar"), " (sin ponderar) / ",
+  v("Histórico (1950–2023)", "Ponderada por población"), " (ponderado). ",
+  "SIGMA proyectado: ", v("Proyectado (2023–2100)", "Sin ponderar"), " / ",
+  v("Proyectado (2023–2100)", "Ponderada por población"), ". ",
+  "La dispersión proyectada alcanza su máximo en ", proyectado$Time[which.max(proyectado$sd_simple)],
+  " sin ponderar y en ", proyectado$Time[which.max(proyectado$sd_pond)], " al ponderar. ",
+  "BETA histórico: ", b("1950–2023", "No"), " / ", b("1950–2023", "Sí"), ". ",
+  "BETA proyectado: ", b("2023–2100", "No"), " / ", b("2023–2100", "Sí"), "."
+)
+
+agregar_veredicto("P1 Divergencia", txt_p1)
+cat(txt_p1)
+```
+
+---
+
+# P2 y P3. Incertidumbre: ¿dónde está bien determinado el envejecimiento?
+
+**Tesis.** Se compara la edad mediana en **2050 y 2100** bajo las variantes **Medium, High y Low** y se calcula el **rango por país**. El rango mide cuánto cambia la mediana al variar estos supuestos de fecundidad. Los terciles comparan la sensibilidad de los países incluidos.
+
+> **Aviso metodológico.** Las variantes High y Low de la ONU son escenarios de fertilidad (± medio hijo por mujer), no intervalos de probabilidad. Por eso el rango es un **rango de escenarios**. Los intervalos de probabilidad al 80 % y 95 % se tratan en la sección P3 complementaria, con las bandas publicadas por la ONU.
+
+## P2. Rango entre variantes por país
+
+```{r p2-rango}
+P2 <- meta
+
+for (a in ANIOS_CORTE) {
+  P2[[paste0("Med",  a)]] <- tomar("MedianAgePop", a, "Medium")
+  P2[[paste0("High", a)]] <- tomar("MedianAgePop", a, "High")
+  P2[[paste0("Low",  a)]] <- tomar("MedianAgePop", a, "Low")
+  m <- cbind(P2[[paste0("Med", a)]], P2[[paste0("High", a)]], P2[[paste0("Low", a)]])
+  P2[[paste0("Rango", a)]] <- apply(m, 1, max) - apply(m, 1, min)
+}
+
+# Pob. 2023 para pesar por población
+P2$Pob2023 <- pp$TPopulation1July[pp$Time == 2023][match(P2$LocID, pp$LocID[pp$Time == 2023])]
+
+clasificar <- function(r) {
+  cut(r, quantile(r, c(0, 1/3, 2/3, 1), na.rm = TRUE),
+      labels = c("Rango bajo", "Rango medio", "Rango alto"), include.lowest = TRUE)
+}
+
+P2$Clase2050 <- clasificar(P2$Rango2050)
+P2$Clase2100 <- clasificar(P2$Rango2100)
+
+cat("Resumen del rango (años de edad mediana) entre variantes, entre países:\n")
+rbind("2050" = summary(P2$Rango2050), "2100" = summary(P2$Rango2100))
+```
+
+```{r p2-regiones}
+rango_reg <- aggregate(cbind(Rango2050, Rango2100) ~ RegionES, data = P2, FUN = mean)
+rango_reg <- rango_reg[order(-rango_reg$Rango2100), ]
+
+redondear(rango_reg)
+```
+
+```{r p2-extremos}
+cat("Países con MAYOR rango en 2100 (rango entre variantes, años):\n")
+top_inc <- head(P2[order(-P2$Rango2100), c("Location", "RegionES", "Med2100", "Low2100", "High2100", "Rango2100")], 12)
+redondear(top_inc)
+```
+
+```{r p2-extremos-2}
+cat("Países con MENOR rango en 2100:\n")
+top_det <- head(P2[order(P2$Rango2100), c("Location", "RegionES", "Med2100", "Low2100", "High2100", "Rango2100")], 12)
+redondear(top_det)
+```
+
+```{r p2-poblacion}
+cat("Población (2023) que vive en países de cada tercil del rango, % de la población incluida:\n")
+pob_clase <- sapply(c("Clase2050", "Clase2100"), function(cl) {
+  100 * tapply(P2$Pob2023, P2[[cl]], sum, na.rm = TRUE) / sum(P2$Pob2023, na.rm = TRUE)
+})
+round(pob_clase, 1)
+
+cat("\nSpearman entre el nivel de edad mediana (Medium) y el rango, 2100:",
+    round(cor(P2$Med2100, P2$Rango2100, method = "spearman", use = "complete.obs"), 2), "\n")
+```
+
+```{r p2-fig, fig.height=6}
+ej <- c("COL", "BRA", "JPN", "NGA", "IND", "KOR", "USA", "DEU", "NER", "CHN", "EGY", "ZAF")
+
+dej <- do.call(rbind, lapply(ANIOS_CORTE, function(a) {
+  data.frame(Location = P2$Location, ISO3 = P2$ISO3_code, Anio = factor(a),
+             Med = P2[[paste0("Med", a)]],
+             Bajo = pmin(P2[[paste0("Low", a)]], P2[[paste0("High", a)]]),
+             Alto = pmax(P2[[paste0("Low", a)]], P2[[paste0("High", a)]]))
+}))
+dej <- dej[dej$ISO3 %in% ej, ]
+
+g_p2 <- ggplot(dej, aes(reorder(Location, Med), Med, ymin = Bajo, ymax = Alto, color = Anio)) +
+  geom_pointrange(position = position_dodge(width = 0.6)) +
+  coord_flip() +
+  scale_color_manual(values = c("#176B87", "#B2182B"), name = "Año") +
+  labs(title = "P2 · Edad mediana: Medium (punto) y rango entre variantes Low–High",
+       x = NULL, y = "Edad mediana (años)",
+       caption = paste(fuente, "Rango = escenarios de fertilidad ±½ hijo, no intervalo de probabilidad.")) + tema
+
+guardar(g_p2, "P2_rango_variantes_paises")
+```
+
+```{r p2-fig-regiones}
+rr <- rbind(data.frame(RegionES = P2$RegionES, Anio = "2050", Rango = P2$Rango2050),
+            data.frame(RegionES = P2$RegionES, Anio = "2100", Rango = P2$Rango2100))
+rr <- rr[!is.na(rr$Rango), ]
+
+g_p2b <- ggplot(rr, aes(reorder(RegionES, Rango, FUN = median), Rango, fill = Anio)) +
+  geom_boxplot(alpha = 0.8) + coord_flip() +
+  scale_fill_manual(values = c("#176B87", "#B2182B"), name = "Año") +
+  labs(title = "P2 · Sensibilidad de la edad mediana por región",
+       subtitle = "Rango entre variantes High, Medium y Low, por país",
+       x = NULL, y = "Rango (años de edad mediana)",
+       caption = paste(fuente, nota_peq)) + tema
+
+guardar(g_p2b, "P3_rango_variantes_regiones")
+```
+
+## P3. Intervalos de predicción de la fecundidad y la esperanza de vida
+
+Se comparan las amplitudes de los intervalos predictivos publicados al 80 % y 95 % para la fecundidad total (hijos por mujer) y la esperanza de vida al nacer de ambos sexos (años). Cada país tiene igual peso en las medianas. Los intervalos corresponden al indicador y al año especificados. Su amplitud no se traslada directamente a la edad mediana.
+
+```{r p3-pi}
+prob <- extra[extra$Variant %in% bandas, c("LocID", "Time", "Variant", "TFR", "LEx")]
+pi_pais <- reshape(prob, idvar = c("LocID", "Time"), timevar = "Variant", direction = "wide")
+pi_pais$RegionES <- meta$RegionES[match(pi_pais$LocID, meta$LocID)]
+intervalos <- do.call(rbind, lapply(c("TFR", "LEx"), function(ind) {
+  limites <- as.matrix(pi_pais[paste(ind, bandas, sep = ".")])
+  disponibles <- complete.cases(limites)
+  # Para casos sin bandas publicadas, mantener la cobertura explícita.
+  stopifnot(all(limites[disponibles, 1] <= limites[disponibles, 2]),
+            all(limites[disponibles, 2] <= limites[disponibles, 3]),
+            all(limites[disponibles, 3] <= limites[disponibles, 4]))
+  data.frame(LocID = pi_pais$LocID, Anio = pi_pais$Time, RegionES = pi_pais$RegionES,
+             Indicador = ind, disponible = disponibles,
+             ancho80 = limites[, 3] - limites[, 2], ancho95 = limites[, 4] - limites[, 1])
+}))
+pi_med <- aggregate(cbind(ancho80, ancho95) ~ Anio + Indicador, intervalos, median)
+cob <- aggregate(disponible ~ Anio + Indicador, intervalos, sum)
+pi_med <- merge(pi_med, cob)
+redondear(pi_med, 3)
+```
+
+```{r p3-regiones}
+redondear(aggregate(cbind(ancho80, ancho95) ~ Indicador + Anio + RegionES,
+                    intervalos, median), 2)
+write.csv(intervalos, "tablas_tesis/P3_intervalos_por_pais.csv", row.names = FALSE)
+amplitud <- function(ind, anio) {
+  round(pi_med$ancho95[pi_med$Indicador == ind & pi_med$Anio == anio], 2)
+}
+agregar_veredicto("P3 Intervalos predictivos", paste0(
+  "La amplitud mediana del intervalo al 95 % de fecundidad es ", amplitud("TFR", 2050),
+  " hijos por mujer en 2050 y ", amplitud("TFR", 2100), " en 2100. Para la esperanza ",
+  "de vida al nacer, es ", amplitud("LEx", 2050), " y ", amplitud("LEx", 2100), " años."))
+```
+
+## P2. Veredicto
+
+```{r p2-veredicto}
+r50 <- median(P2$Rango2050, na.rm = TRUE)
+r100 <- median(P2$Rango2100, na.rm = TRUE)
+reg_max <- rango_reg$RegionES[1]
+reg_min <- rango_reg$RegionES[nrow(rango_reg)]
+pob_inc <- round(pob_clase["Rango alto", "Clase2100"], 1)
+umbral_det <- round(quantile(P2$Rango2100, 1/3, na.rm = TRUE), 1)
+
+txt_p23 <- paste0(
+  "Rango mediano entre variantes: ", round(r50, 1), " años en 2050 y ", round(r100, 1),
+  " en 2100. Región con mayor rango medio entre escenarios en 2100: ",
+  reg_max, ". El menor corresponde a ", reg_min, ". El tercil inferior comprende rangos de ", umbral_det,
+  " años o menos en 2100. ", pob_inc, " % de la población incluida en 2023 vivía en países del tercil superior del rango de 2100."
+)
+
+write.csv(P2, "tablas_tesis/P2_rangos_por_pais.csv", row.names = FALSE)
+agregar_veredicto("P2 Sensibilidad a la fecundidad", txt_p23)
+cat(txt_p23)
+```
+
+---
+
+# P4. Migración: Medium contra Zero migration
+
+**Tesis.** Comparar el escenario Medium con el contrafactual **Zero migration** mide el efecto de la migración **dentro del modelo de la ONU**, en edad mediana y en población. La diferencia incluye la evolución posterior de las cohortes bajo cada supuesto. Es una comparación condicional del modelo.
+
+La diferencia **Medium − Zero** se expresa en años de edad mediana. Un valor negativo indica una mediana más baja bajo el supuesto migratorio de la variante media.
+
+```{r p4-efecto}
+P4 <- meta
+
+for (a in ANIOS_CORTE) {
+  P4[[paste0("EdadMed",  a)]] <- tomar("MedianAgePop", a, "Medium")
+  P4[[paste0("EdadZero", a)]] <- tomar("MedianAgePop", a, "Zero")
+  P4[[paste0("Efecto",   a)]] <- P4[[paste0("EdadMed", a)]] - P4[[paste0("EdadZero", a)]]
+  P4[[paste0("PobMed",   a)]] <- tomar("Pob", a, "Medium")
+  P4[[paste0("PobZero",  a)]] <- tomar("Pob", a, "Zero")
+  P4[[paste0("DifPobPct", a)]] <- 100 * (P4[[paste0("PobMed", a)]] - P4[[paste0("PobZero", a)]]) /
+                                  P4[[paste0("PobZero", a)]]
+}
+
+cat("Efecto de la migración sobre la edad mediana (años), entre países:\n")
+rbind("2050" = summary(P4$Efecto2050), "2100" = summary(P4$Efecto2100))
+```
+
+```{r p4-regiones}
+efecto_reg <- aggregate(cbind(Efecto2050, Efecto2100, DifPobPct2050, DifPobPct2100) ~ RegionES,
+                        data = P4, FUN = median)
+redondear(efecto_reg)
+```
+
+```{r p4-extremos}
+cat("Migración que MÁS REJUVENECE (efecto más negativo en 2100):\n")
+rej <- head(P4[order(P4$Efecto2100), c("Location", "RegionES", "EdadMed2100", "EdadZero2100", "Efecto2100", "DifPobPct2100")], 10)
+redondear(rej)
+```
+
+```{r p4-extremos-2}
+cat("Migración que MÁS ENVEJECE (efecto más positivo en 2100):\n")
+env <- head(P4[order(-P4$Efecto2100), c("Location", "RegionES", "EdadMed2100", "EdadZero2100", "Efecto2100", "DifPobPct2100")], 10)
+redondear(env)
+```
+
+```{r p4-poblacion}
+pobreg <- aggregate(cbind(PobMed2050, PobZero2050, PobMed2100, PobZero2100) ~ RegionES,
+                    data = P4, FUN = sum)
+pobreg$dif_miles_2100 <- pobreg$PobMed2100 - pobreg$PobZero2100
+pobreg$dif_pct_2100   <- 100 * pobreg$dif_miles_2100 / pobreg$PobZero2100
+
+cat("Población por región (miles) en cada escenario y diferencia en 2100:\n")
+redondear(pobreg, 1)
+
+cat("\nDiferencia total en 2100 para los países incluidos (con nacimientos y defunciones posteriores a la migración):",
+    round(sum(pobreg$dif_miles_2100), 1), "miles\n")
+```
+
+```{r p4-correlacion}
+# Contraste con el enfoque correlacional
+d23 <- pp[pp$Time == 2023, ]
+rho_naive <- cor(d23$CNMR, d23$MedianAgePop, method = "spearman", use = "complete.obs")
+
+cn <- aggregate(CNMR ~ LocID, data = pp[pp$Time >= 2024 & pp$Time <= 2050, ], FUN = mean)
+P4$CNMR_24_50 <- cn$CNMR[match(P4$LocID, cn$LocID)]
+rho_contra <- cor(P4$CNMR_24_50, P4$Efecto2050, method = "spearman", use = "complete.obs")
+
+cat("Correlación simple (2023): migración neta vs. edad mediana, Spearman =", round(rho_naive, 2), "\n")
+cat("Migración neta media 2024–2050 vs. efecto contrafactual en 2050, Spearman =", round(rho_contra, 2), "\n")
+cat("\nLa primera correlación no distingue el efecto de la migración del nivel de desarrollo;",
+    "la comparación de escenarios expresa el cambio condicionado al modelo en años de edad mediana.\n")
+```
+
+```{r p4-fig, fig.height=6}
+ef <- rbind(data.frame(RegionES = P4$RegionES, Anio = "2050", Efecto = P4$Efecto2050),
+            data.frame(RegionES = P4$RegionES, Anio = "2100", Efecto = P4$Efecto2100))
+ef <- ef[!is.na(ef$Efecto), ]
+
+g_p4 <- ggplot(ef, aes(reorder(RegionES, Efecto, FUN = median), Efecto, fill = Anio)) +
+  geom_hline(yintercept = 0, color = "grey40") +
+  geom_boxplot(alpha = 0.8) + coord_flip() +
+  scale_fill_manual(values = c("#176B87", "#B2182B"), name = "Año") +
+  labs(title = "P4 · Edad mediana bajo dos supuestos de migración",
+       subtitle = "Negativo: la migración rejuvenece; positivo: envejece",
+       x = NULL, y = "Años de edad mediana",
+       caption = paste(fuente, nota_peq)) + tema
+
+guardar(g_p4, "P4_efecto_migracion_edad_mediana")
+```
+
+## P4. Veredicto
+
+```{r p4-veredicto}
+n_rej <- sum(P4$Efecto2100 < -0.1, na.rm = TRUE)
+n_env <- sum(P4$Efecto2100 >  0.1, na.rm = TRUE)
+n_neu <- sum(abs(P4$Efecto2100) <= 0.1, na.rm = TRUE)
+
+txt_p4 <- paste0(
+  "En 2100 el escenario medio arroja una edad mediana menor que el de migración cero en ",
+  n_rej, " países y mayor en ", n_env, ". En ", n_neu,
+  " la diferencia queda dentro de ±0,1 año. Diferencia mediana: ",
+  round(median(P4$Efecto2100, na.rm = TRUE), 2), " años; efecto máximo de rejuvenecimiento: ",
+  round(min(P4$Efecto2100, na.rm = TRUE), 1), " años (", P4$Location[which.min(P4$Efecto2100)],
+  "); máximo de envejecimiento: ", round(max(P4$Efecto2100, na.rm = TRUE), 1), " años (",
+  P4$Location[which.max(P4$Efecto2100)], ")."
+)
+
+write.csv(P4, "tablas_tesis/P4_migracion_por_pais.csv", row.names = FALSE)
+agregar_veredicto("P4 Migración", txt_p4)
+cat(txt_p4)
+```
+
+---
+
+# P5. Índice compuesto de envejecimiento
+
+**Tesis.** Se construye un índice con **4 a 6 indicadores** (edad mediana, esperanza de vida a los 65, fertilidad, tasa bruta de mortalidad y otros) mediante **PCA y puntajes z**, y se prueban **varias ponderaciones** para medir cuánto cambia el ranking. La pregunta de fondo es **cuánta de la variación del índice captura la edad mediana sola**.
+
+Orientación de los indicadores (de modo que un valor mayor signifique más envejecido): se asigna signo positivo a edad mediana, LE65, esperanza de vida al nacer y mortalidad bruta, y negativo a fecundidad y crecimiento natural. Esta convención define el índice. Las cargas se estiman con las correlaciones del corte anual. En la versión ponderada se usan los mismos pesos de población para el centrado, la escala y la matriz de correlación.
+
+La mortalidad bruta (CDR) combina la estructura por edad y la mortalidad a cada edad. Una misma tasa admite perfiles demográficos distintos. Para estimar cuánto influye incluir la propia edad mediana en la comparación, se calcula también un índice formado por LE65, TFR y CDR.
+
+```{r p5-funciones}
+signo <- c(MedianAgePop = 1, LE65 = 1, TFR = -1, CDR = 1, LEx = 1, NatChangeRT = -1)
+
+v4 <- c("MedianAgePop", "LE65", "TFR", "CDR")
+v6 <- c(v4, "LEx", "NatChangeRT")
+v3 <- c("LE65", "TFR", "CDR")
+
+# Devuelve el índice, las cargas y la varianza explicada
+indice <- function(d, vars, metodo, pesos_pob = NULL) {
+  X <- as.matrix(d[, vars, drop = FALSE])
+  X <- sweep(X, 2, signo[vars], "*")
+  if (is.null(pesos_pob)) {
+    Z <- scale(X)
+  } else {
+    w <- pesos_pob / sum(pesos_pob)
+    centrada <- sweep(X, 2, colSums(X * w), "-")
+    Z <- sweep(centrada, 2, sqrt(colSums(centrada^2 * w)), "/")
+  }
+
+  if (metodo == "iguales") {
+    cargas <- rep(1 / length(vars), length(vars))
+    var_expl <- NA_real_
+  } else {
+    if (is.null(pesos_pob)) {
+      e <- eigen(cor(Z))
+    } else {
+      e <- eigen(crossprod(Z * sqrt(w)), symmetric = TRUE)
+    }
+    cargas <- e$vectors[, 1]
+    if (sum(cargas) < 0) cargas <- -cargas
+    var_expl <- e$values[1] / sum(e$values)
+  }
+  names(cargas) <- vars
+  list(valor = as.vector(Z %*% cargas), cargas = cargas, var_expl = var_expl)
+}
+
+specs <- list(
+  "Pesos iguales (4 ind.)"               = list(vars = v4, metodo = "iguales"),
+  "PCA PC1 (4 ind.)"                     = list(vars = v4, metodo = "pca"),
+  "PCA ponderado por población (4 ind.)" = list(vars = v4, metodo = "pca", pob = TRUE),
+  "Pesos iguales (6 ind.)"               = list(vars = v6, metodo = "iguales"),
+  "PCA PC1 (6 ind.)"                     = list(vars = v6, metodo = "pca"),
+  "PCA sin edad mediana (3 ind.)"        = list(vars = v3, metodo = "pca")
+)
+
+calc_indices <- function(d) {
+  lapply(specs, function(s) {
+    indice(d, s$vars, s$metodo, if (isTRUE(s$pob)) d$TPopulation1July else NULL)
+  })
+}
+
+ref <- "PCA PC1 (4 ind.)"     # índice de referencia para P5 y P8
+```
+
+## Índices en 2023
+
+```{r p5-indices}
+d23 <- pp[pp$Time == 2023, ]
+d23 <- d23[complete.cases(d23[, v6]), ]
+
+res23 <- calc_indices(d23)
+IND23 <- sapply(res23, function(r) r$valor)
+rownames(IND23) <- d23$ISO3_code
+
+dim(IND23)   # países x métodos
+
+cat("Varianza explicada por el primer componente:\n")
+ve <- sapply(res23, function(r) r$var_expl)
+round(ve[!is.na(ve)], 3)
+```
+
+```{r p5-cargas}
+cat("Cargas (pesos) de cada indicador en los índices PCA:\n")
+cargas_tab <- data.frame(Indicador = v6)
+for (nm in c("PCA PC1 (4 ind.)", "PCA ponderado por población (4 ind.)", "PCA PC1 (6 ind.)")) {
+  cargas_tab[[nm]] <- res23[[nm]]$cargas[v6]
+}
+redondear(cargas_tab, 3)
+```
+
+## Sensibilidad del ranking a la ponderación
+
+```{r p5-ranking}
+RK <- apply(IND23, 2, function(v) rank(-v, ties.method = "min"))
+
+sens <- data.frame(
+  Metodo = colnames(RK),
+  rho_vs_referencia   = sapply(colnames(RK), function(m) cor(IND23[, m], IND23[, ref], method = "spearman")),
+  desplazamiento_medio = sapply(colnames(RK), function(m) mean(abs(RK[, m] - RK[, ref]))),
+  desplazamiento_max   = sapply(colnames(RK), function(m) max(abs(RK[, m] - RK[, ref]))),
+  pct_paises_mueven_mas_10 = sapply(colnames(RK), function(m) 100 * mean(abs(RK[, m] - RK[, ref]) > 10))
+)
+rownames(sens) <- NULL
+
+cat("Referencia:", ref, "\n")
+redondear(sens)
+```
+
+```{r p5-correlaciones}
+cat("Correlación de Spearman entre todos los índices (2023):\n")
+as.data.frame(round(cor(IND23, method = "spearman"), 3))
+```
+
+## ¿Cuánto captura la edad mediana sola?
+
+```{r p5-edad-sola}
+captura <- data.frame(
+  Metodo = colnames(IND23),
+  R2_con_edad_mediana = sapply(colnames(IND23), function(m) summary(lm(IND23[, m] ~ d23$MedianAgePop))$r.squared),
+  Spearman_con_edad_mediana = sapply(colnames(IND23), function(m) cor(IND23[, m], d23$MedianAgePop, method = "spearman"))
+)
+rownames(captura) <- NULL
+captura$Variacion_NO_explicada_pct <- 100 * (1 - captura$R2_con_edad_mediana)
+
+redondear(captura, 3)
+```
+
+```{r p5-top}
+orden <- order(-IND23[, ref])
+top_idx <- data.frame(
+  Posicion = 1:10,
+  Mas_envejecidos = d23$Location[orden][1:10],
+  Mas_jovenes = rev(d23$Location[orden])[1:10]
+)
+top_idx
+```
+
+```{r p5-tabla-guardar, include=FALSE}
+write.csv(sens,    "tablas_tesis/P5_sensibilidad_ponderaciones.csv", row.names = FALSE)
+write.csv(captura, "tablas_tesis/P5_captura_edad_mediana.csv", row.names = FALSE)
+```
+
+## P5. Veredicto
+
+```{r p5-veredicto}
+r2_ref <- captura$R2_con_edad_mediana[captura$Metodo == ref]
+r2_sin <- captura$R2_con_edad_mediana[captura$Metodo == "PCA sin edad mediana (3 ind.)"]
+rho_min <- min(sens$rho_vs_referencia)
+mov_max <- max(sens$pct_paises_mueven_mas_10)
+
+txt_p5 <- paste0(
+  "En 2023, el ajuste lineal de la edad mediana al índice que la contiene da R² = ",
+  round(r2_ref, 3), ". Con el índice que la excluye, R² = ", round(r2_sin, 3),
+  ". Entre las seis especificaciones, la concordancia de rankings tiene ",
+  "Spearman mínimo de ", round(rho_min, 3), " respecto a la referencia, y hasta ",
+  round(mov_max, 1), " % de los países cambia más de 10 posiciones según el método."
+)
+
+agregar_veredicto("P5 Índice compuesto", txt_p5)
+cat(txt_p5)
+```
+
+---
+
+# P6. Grupos de países por la trayectoria de la edad mediana
+
+**Tesis.** Agrupar por la **forma de la trayectoria** (la curva completa, o el tiempo que se tarda en pasar de 30 a 40 años) y no por el nivel en un año produce grupos con perfiles distintos en fertilidad (TFR), esperanza de vida a los 65 (LE65) y migración neta (CNMR). Se exploran de tres a seis grupos con la silueta media y se contrasta su composición con una agrupación por años de cruce. La distancia entre curvas incluye forma y nivel. Los perfiles históricos se describen según grupos cuya definición utiliza también el escenario proyectado.
+
+## P6a. Agrupación por curva completa (Ward)
+
+```{r p6-cluster}
+anos_cl <- seq(1950, 2100, by = 5)
+
+curvas <- reshape(pp[pp$Time %in% anos_cl, c("ISO3_code", "Location", "Time", "MedianAgePop")],
+                  idvar = c("ISO3_code", "Location"), timevar = "Time", direction = "wide")
+
+M <- as.matrix(curvas[, grep("^MedianAgePop\\.", names(curvas))])
+rownames(M) <- curvas$ISO3_code
+ok <- complete.cases(M)
+curvas <- curvas[ok, ]
+M <- M[ok, , drop = FALSE]
+
+D <- dist(M)
+hc <- hclust(D, method = "ward.D2")
+
+sil <- sapply(3:6, function(k) mean(silhouette(cutree(hc, k), D)[, "sil_width"]))
+names(sil) <- 3:6
+
+cat("Silueta media por número de grupos:\n")
+round(sil, 3)
+
+K <- if (is.null(K_FIJO)) as.integer(names(sil)[which.max(sil)]) else K_FIJO
+cat("\nNúmero de grupos usado (K):", K, "\n")
+
+g <- cutree(hc, K)
+media20 <- tapply(curvas[["MedianAgePop.2020"]], g, mean)
+curvas$grupo <- factor(g, levels = names(sort(media20)), labels = paste("Grupo", seq_len(K)))
+
+pp$grupo <- curvas$grupo[match(pp$ISO3_code, curvas$ISO3_code)]
+
+table(curvas$grupo)
+```
+
+```{r p6-ejemplos}
+cat("Algunos países de cada grupo:\n")
+for (gr in levels(curvas$grupo)) {
+  cat(gr, " (n = ", sum(curvas$grupo == gr), "): ",
+      paste(head(curvas$Location[curvas$grupo == gr], 12), collapse = ", "), "\n\n", sep = "")
+}
+```
+
+```{r p6-fig-curvas}
+d6 <- pp[!is.na(pp$grupo), ]
+medias <- aggregate(MedianAgePop ~ grupo + Time, data = d6, FUN = mean)
+
+g_p6a <- ggplot() + proy +
+  geom_line(data = d6, aes(Time, MedianAgePop, group = ISO3_code, color = grupo),
+            alpha = 0.2, linewidth = 0.3) +
+  geom_line(data = medias, aes(Time, MedianAgePop, color = grupo), linewidth = 1.4) +
+  scale_color_brewer(palette = "Set1", name = NULL) +
+  labs(title = paste0("P6 · Grupos de países por trayectoria de edad mediana (k = ", K, ")"),
+       subtitle = "Ward, 1950–2100. Líneas finas: países; líneas gruesas: promedio del grupo",
+       x = "Año", y = "Edad mediana (años)",
+       caption = paste(fuente, nota_peq)) + tema
+
+guardar(g_p6a, "P6a_grupos_trayectorias")
+```
+
+## P6b. Perfil de cada grupo (TFR, LE65, CNMR)
+
+```{r p6-perfil}
+vars_perfil <- c("TFR", "LE65", "CNMR", "MedianAgePop")
+
+perfil_anio <- function(a) {
+  x <- pp[pp$Time == a & !is.na(pp$grupo), ]
+  med <- aggregate(x[, vars_perfil], by = list(grupo = x$grupo), FUN = mean)
+  med$n_paises <- as.vector(table(x$grupo))
+  list(medias = med, datos = x)
+}
+
+p23 <- perfil_anio(2023)
+cat("Promedios por grupo en 2023:\n")
+redondear(p23$medias)
+```
+
+```{r p6-perfil-2050}
+p50 <- perfil_anio(2050)
+cat("Promedios por grupo en 2050 (proyección media):\n")
+redondear(p50$medias)
+```
+
+```{r p6-kw}
+kruskal_tab <- function(x) {
+  k <- nlevels(droplevels(x$grupo))
+  do.call(rbind, lapply(vars_perfil, function(v) {
+    t <- kruskal.test(x[[v]] ~ x$grupo)
+    data.frame(variable = v, H = unname(t$statistic), p_valor = t$p.value,
+               eta2_H = (unname(t$statistic) - k + 1) / (nrow(x) - k))
+  }))
+}
+
+cat("¿Difieren los grupos? Prueba de Kruskal–Wallis, 2023:\n")
+kw23 <- kruskal_tab(p23$datos)
+kw23$p_Holm <- p.adjust(kw23$p_valor, method = "holm")
+redondear(kw23, 4)
+```
+
+```{r p6-composicion}
+cat("Composición regional de cada grupo (% de los países del grupo):\n")
+comp <- table(curvas$grupo, meta$RegionES[match(curvas$ISO3_code, meta$ISO3_code)])
+as.data.frame.matrix(round(100 * prop.table(comp, 1), 1))
+```
+
+```{r p6-fig-perfil, fig.width=10, fig.height=5}
+etq <- c("Fecundidad (hijos/mujer)", "Vida restante a los 65 (años)",
+         "Migración neta (por mil)", "Edad mediana (años)")
+perfil <- p23$medias
+z <- scale(perfil[, vars_perfil])
+
+largo <- data.frame(grupo = rep(perfil$grupo, times = length(vars_perfil)),
+                    variable = factor(rep(vars_perfil, each = nrow(perfil)), levels = vars_perfil, labels = etq),
+                    z = as.vector(z),
+                    valor = as.vector(as.matrix(perfil[, vars_perfil])))
+
+g_p6b <- ggplot(largo, aes(variable, grupo, fill = z)) +
+  geom_tile(color = "white") +
+  geom_text(aes(label = round(valor, 1)), size = 3.5) +
+  scale_fill_gradient2(low = "#2166AC", mid = "white", high = "#B2182B", name = "Posición\nrelativa") +
+  labs(title = "P6 · Perfil de cada grupo en 2023",
+       subtitle = "Número: promedio del grupo; color: posición respecto a los demás grupos",
+       x = NULL, y = NULL, caption = paste(fuente, nota_peq)) +
+  tema + theme(axis.text.x = element_text(angle = 25, hjust = 1))
+
+guardar(g_p6b, "P6b_perfil_grupos", w = 10, h = 5)
+```
+
+## P6c. Robustez: agrupar por el tiempo de transición de 30 a 40 años
+
+Se agrupa por los primeros años observables de cruce de 30 y 40. Para medir la concordancia se toman países con ambos cruces dentro de la ventana. Un nivel ya alcanzado en 1950 o todavía sin alcanzar en 2100 tiene año de cruce desconocido. Después se compara con la agrupación por curva completa mediante el índice de Rand ajustado (ARI: 1 = idénticas, ~0 = sin relación).
+
+```{r p6-tempo}
+cruce <- function(x, t, u) {
+  i <- which(x >= u)
+  if (length(i) == 0 || i[1] == 1) NA_integer_ else t[i[1]]
+}
+
+tempo <- do.call(rbind, lapply(split(pp, pp$LocID), function(x) {
+  x <- x[order(x$Time), ]
+  data.frame(ISO3_code = x$ISO3_code[1],
+             ano30 = cruce(x$MedianAgePop, x$Time, 30),
+             ano40 = cruce(x$MedianAgePop, x$Time, 40))
+}))
+tempo <- tempo[tempo$ISO3_code %in% curvas$ISO3_code, ]
+
+tempo <- tempo[complete.cases(tempo[c("ano30", "ano40")]), ]
+cat("Países con dos cruces observables:", nrow(tempo), "de", nrow(curvas), "\n")
+Zt <- scale(tempo[, c("ano30", "ano40")])
+Dt <- dist(Zt)
+hct <- hclust(Dt, method = "ward.D2")
+
+sil_t <- sapply(3:6, function(k) mean(silhouette(cutree(hct, k), Dt)[, "sil_width"]))
+names(sil_t) <- 3:6
+cat("Silueta media (agrupación por tiempo de transición):\n")
+round(sil_t, 3)
+
+tempo$grupoB <- cutree(hct, K)
+tempo$grupoA <- curvas$grupo[match(tempo$ISO3_code, curvas$ISO3_code)]
+
+ari <- function(a, b) {
+  tab <- table(a, b); n <- sum(tab)
+  s <- function(x) sum(choose(x, 2))
+  idx <- s(tab); ea <- s(rowSums(tab)); eb <- s(colSums(tab))
+  esperado <- ea * eb / choose(n, 2)
+  (idx - esperado) / ((ea + eb) / 2 - esperado)
+}
+
+ari_AB <- ari(tempo$grupoA, tempo$grupoB)
+write.csv(curvas[c("ISO3_code", "Location", "grupo")], "tablas_tesis/P6_grupos.csv", row.names = FALSE)
+write.csv(kw23, "tablas_tesis/P6_perfiles_pruebas.csv", row.names = FALSE)
+cat("\nÍndice de Rand ajustado entre ambas agrupaciones:", round(ari_AB, 3), "\n\n")
+cat("Tabla cruzada (filas: curva completa; columnas: tiempo de transición):\n")
+as.data.frame.matrix(table(tempo$grupoA, tempo$grupoB))
+```
+
+## P6. Veredicto
+
+```{r p6-veredicto}
+sig_vars <- kw23$variable[kw23$p_Holm < 0.05 & kw23$variable != "MedianAgePop"]
+
+txt_p6 <- paste0(
+  "Se eligieron K = ", K, " grupos (silueta media ", round(sil[as.character(K)], 3), "). ",
+  "En los perfiles auxiliares, Kruskal–Wallis exploratorio (p de Holm < 0,05) señala diferencias en: ",
+  ifelse(length(sig_vars) > 0, paste(sig_vars, collapse = ", "), "ninguna variable"), ". ",
+  "La agrupación por curva completa y la basada en años de cruce tienen, entre los países con ambos cruces observables, ARI = ",
+  round(ari_AB, 2), "."
+)
+
+agregar_veredicto("P6 Grupos", txt_p6)
+cat(txt_p6)
+```
+
+---
+
+# P8. ¿Un indicador basta?
+
+**Tesis.** Se compara el ranking de países por **edad mediana** con el del **índice compuesto** de P5 mediante la correlación de Spearman, y se identifican los países con **la misma edad mediana pero posiciones distintas** en el índice. Eso responde con números a la pregunta final: si la edad mediana sola es suficiente para describir el envejecimiento.
+
+## P8a. Concordancia de rankings (2023 y 2050)
+
+Las correlaciones comparan países dentro de cada año. El PCA se estima por separado en cada corte. Una alta concordancia con el índice de cuatro variables puede deberse en parte a que la edad mediana figura en ambos lados de la comparación. La columna que la excluye del índice permite cuantificar esa sensibilidad.
+
+```{r p8-rho}
+d50 <- pp[pp$Time == 2050, ]
+d50 <- d50[complete.cases(d50[, v6]), ]
+ind50 <- indice(d50, v4, "pca")$valor
+
+ref23 <- IND23[, ref]
+sin23 <- IND23[, "PCA sin edad mediana (3 ind.)"]
+sin50 <- indice(d50, v3, "pca")$valor
+
+conc <- data.frame(
+  Anio = c(2023, 2050),
+  n_paises = c(nrow(d23), nrow(d50)),
+  Spearman = c(cor(d23$MedianAgePop, ref23, method = "spearman"),
+               cor(d50$MedianAgePop, ind50, method = "spearman")),
+  Spearman_sin_edad_en_indice = c(cor(d23$MedianAgePop, sin23, method = "spearman"),
+                                   cor(d50$MedianAgePop, sin50, method = "spearman")),
+  R2 = c(cor(d23$MedianAgePop, ref23)^2, cor(d50$MedianAgePop, ind50)^2)
+)
+
+cat("Índice de referencia:", ref, "\n")
+redondear(conc, 3)
+```
+
+## P8b. Países que el índice ubica distinto de lo que sugiere la edad mediana
+
+```{r p8-discordantes}
+rk_edad <- rank(-d23$MedianAgePop, ties.method = "min")
+rk_ind  <- rank(-ref23, ties.method = "min")
+
+disc <- data.frame(Location = d23$Location, RegionES = d23$RegionES,
+                   MedianAgePop = d23$MedianAgePop,
+                   puesto_edad_mediana = rk_edad, puesto_indice = rk_ind,
+                   dif_puestos = rk_edad - rk_ind)
+disc$lectura <- ifelse(disc$dif_puestos == 0, "Mismo puesto",
+                      ifelse(disc$dif_puestos > 0, "Sube en el índice", "Baja en el índice"))
+
+disc <- disc[order(-abs(disc$dif_puestos)), ]
+
+cat("Los 15 países con mayor desacuerdo entre ambos rankings (2023):\n")
+redondear(head(disc, 15), 1)
+```
+
+## P8c. Misma edad mediana, índices distintos
+
+Se agrupan los países por edad mediana redondeada al año y, en cada grupo con al menos 4 países, se compara el país de menor índice con el de mayor índice.
+
+```{r p8-pares}
+d23$ind_ref <- ref23
+d23$bin <- round(d23$MedianAgePop)
+
+pares <- do.call(rbind, lapply(split(d23, d23$bin), function(g) {
+  if (nrow(g) < 4) return(NULL)
+  g <- g[order(g$ind_ref), ]
+  n <- nrow(g)
+  data.frame(edad_aprox = g$bin[1], n_paises = n,
+             menor_indice = g$Location[1], edad_a = g$MedianAgePop[1],
+             mayor_indice = g$Location[n], edad_b = g$MedianAgePop[n],
+             brecha_indice_sd = (g$ind_ref[n] - g$ind_ref[1]) / sd(d23$ind_ref))
+}))
+rownames(pares) <- NULL
+pares <- pares[order(-pares$brecha_indice_sd), ]
+
+cat("Pares de países con edad mediana casi igual y distinto índice (brecha en desviaciones estándar del índice):\n")
+redondear(head(pares, 12))
+```
+
+El par que encabeza la tabla ilustra el contraste más amplio entre los grupos de cuatro o más países. La selección de extremos sirve para describir diferencias concretas. La correlación y la distribución de cambios de puesto describen el alcance del fenómeno para el conjunto de la muestra.
+
+```{r p8-perfil-del-par}
+caso <- d23[match(c(pares$menor_indice[1], pares$mayor_indice[1]), d23$Location),
+            c("Location", "MedianAgePop", "TFR", "LE65", "CDR")]
+names(caso) <- c("País o área", "Edad mediana (años)", "Fecundidad (hijos por mujer)",
+                 "Vida restante a los 65 (años)", "Muertes por mil habitantes")
+knitr::kable(caso, digits = 2, row.names = FALSE)
+```
+
+```{r p8-fig, fig.height=6}
+etiquetados <- head(disc, 10)$Location
+
+d8 <- data.frame(Location = d23$Location, RegionES = d23$RegionES,
+                 edad = d23$MedianAgePop, indice = ref23)
+
+g_p8 <- ggplot(d8, aes(edad, indice, color = RegionES)) +
+  geom_point(size = 2, alpha = 0.75) +
+  geom_smooth(aes(group = 1), method = "lm", se = FALSE, color = "grey30", linewidth = 0.7) +
+  geom_text(data = d8[d8$Location %in% etiquetados, ], aes(label = Location),
+            size = 3, vjust = -0.8, show.legend = FALSE, check_overlap = TRUE) +
+  scale_color_brewer(palette = "Dark2", name = "Región") +
+  labs(title = "P8 · Edad mediana frente al índice compuesto de envejecimiento, 2023",
+       subtitle = "Países lejos de la línea: la edad mediana sola los describe mal",
+       x = "Edad mediana (años)", y = "Índice compuesto (PCA, 4 indicadores)",
+       caption = paste(fuente, nota_peq)) + tema
+
+guardar(g_p8, "P8_edad_mediana_vs_indice")
+```
+
+```{r p8-guardar, include=FALSE}
+write.csv(disc,  "tablas_tesis/P8_discordancias_rankings.csv", row.names = FALSE)
+write.csv(pares, "tablas_tesis/P8_misma_edad_distinto_indice.csv", row.names = FALSE)
+write.csv(conc,  "tablas_tesis/P8_concordancia.csv", row.names = FALSE)
+```
+
+## P8. Veredicto
+
+```{r p8-veredicto}
+rho23 <- conc$Spearman[conc$Anio == 2023]
+rho50 <- conc$Spearman[conc$Anio == 2050]
+pct_mas20 <- 100 * mean(abs(disc$dif_puestos) > 20)
+
+respuesta <- paste0("Al excluir la edad mediana del índice, Spearman es ",
+                    round(conc$Spearman_sin_edad_en_indice[1], 3), " en 2023 y ",
+                    round(conc$Spearman_sin_edad_en_indice[2], 3), " en 2050.")
+
+txt_p8 <- paste0(
+  respuesta, " Spearman frente al índice que sí incluye edad mediana: ", round(rho23, 3), " (2023) y ", round(rho50, 3), " (2050). ",
+  round(pct_mas20, 1), " % de los países cambia más de 20 puestos al pasar de uno a otro ranking. ",
+  "Mayor desacuerdo en 2023: ", disc$Location[1], " (", disc$dif_puestos[1], " puestos). ",
+  "Pares con edad mediana similar y mayor brecha de índice: ", pares$menor_indice[1], " vs. ",
+  pares$mayor_indice[1], " (alrededor de ", pares$edad_aprox[1], " años)."
+)
+
+agregar_veredicto("P8 ¿Un indicador basta?", txt_p8)
+cat(txt_p8)
+```
+
+---
+
+# Tabla final de veredictos {#resultados-tesis}
+
+```{r veredictos-final}
+resumen_final <- data.frame(Pregunta = names(veredictos), Veredicto = unname(veredictos))
+resumen_final <- resumen_final[order(resumen_final$Pregunta), ]
+resumen_final
+```
+
+```{r veredictos-guardar, include=FALSE}
+write.csv(resumen_final, "tablas_tesis/veredictos.csv", row.names = FALSE)
+writeLines(paste0(resumen_final$Pregunta, ": ", resumen_final$Veredicto), "tablas_tesis/veredictos.txt")
+```
